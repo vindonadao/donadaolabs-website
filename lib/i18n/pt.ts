@@ -18,7 +18,7 @@ export const pt: Dictionary = {
       { label: 'Dúvidas', href: '#faq' },
       { label: 'Brand', href: '/brand' },
     ],
-    statusPill: 'no ar · operando · 3 slots nov/26',
+    statusPill: 'no ar · operando · 3 slots dez/26',
     ctaButton: 'Agendar diagnóstico →',
     ctaButtonShort: 'Agendar →',
     langSwitchLabel: 'EN',
@@ -209,13 +209,13 @@ export const pt: Dictionary = {
       hotfix: 'hotfix',
     },
     entries: [
+      { text: 'Starck · terceira leva de artes novas nas galerias das marcas.' },
       { text: 'Starck · artes novas no catálogo das marcas representadas.' },
       { text: 'OPS · o painel interno responde ao clique na hora.' },
       { text: 'PregApp · Next.js atualizado com as correções de segurança.' },
       { text: 'PregApp · captação do PNCP mais resistente e desfecho da licitação no painel.' },
       { text: 'Cali Garage · fotos reais da oficina no site.' },
       { text: 'OPS · o painel interno passa a caber no celular.' },
-      { text: 'Cali Garage Ops · rev-1.0, o CEP já traz o endereço do cliente.' },
     ],
   },
   founder: {

@@ -18,7 +18,7 @@ export const en: Dictionary = {
       { label: 'FAQ', href: '#faq' },
       { label: 'Brand', href: '/brand' },
     ],
-    statusPill: 'live · operating · 3 slots nov/26',
+    statusPill: 'live · operating · 3 slots dec/26',
     ctaButton: 'Book a diagnosis →',
     ctaButtonShort: 'Book →',
     langSwitchLabel: 'PT',
@@ -209,13 +209,13 @@ export const en: Dictionary = {
       hotfix: 'hotfix',
     },
     entries: [
+      { text: 'Starck · a third batch of new artwork in the brand galleries.' },
       { text: 'Starck · new artwork across the represented brands catalog.' },
       { text: 'OPS · the internal panel now responds to clicks instantly.' },
       { text: 'PregApp · Next.js upgraded with the latest security fixes.' },
       { text: 'PregApp · sturdier PNCP ingestion and bid outcomes on the board.' },
       { text: 'Cali Garage · real workshop photos on the site.' },
       { text: 'OPS · the internal panel now fits on a phone.' },
-      { text: 'Cali Garage Ops · rev-1.0, the postal code now fills in the address.' },
     ],
   },
   founder: {

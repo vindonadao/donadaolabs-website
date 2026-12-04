@@ -31,7 +31,7 @@ export const NAV_LINKS = [
 
 // Status pill shown at top-right of the nav. Update when slots change.
 export const HEADER = {
-  status: 'live · operando · 3 slots nov/26',
+  status: 'live · operando · 3 slots dez/26',
 } as const;
 
 export interface Metric {
@@ -444,13 +444,13 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  { date: '2026-11-28', tag: 'shipped', rev: 'rev-0.69', text: 'Starck · terceira leva de artes novas nas galerias das marcas.' },
   { date: '2026-11-10', tag: 'shipped', rev: 'rev-0.68', text: 'Starck · artes novas no catálogo das marcas representadas.' },
   { date: '2026-11-10', tag: 'infra',   rev: 'rev-4.5',  text: 'OPS · o painel interno responde ao clique na hora.' },
   { date: '2026-10-15', tag: 'hotfix',  rev: 'rev-0.34', text: 'PregApp · Next.js atualizado com as correções de segurança.' },
   { date: '2026-10-12', tag: 'shipped', rev: 'rev-0.33', text: 'PregApp · captação do PNCP mais resistente e desfecho da licitação no painel.' },
   { date: '2026-10-02', tag: 'shipped', rev: 'rev-0.13', text: 'Cali Garage · fotos reais da oficina no site.' },
   { date: '2026-09-23', tag: 'shipped', rev: 'rev-4.4',  text: 'OPS · o painel interno passa a caber no celular.' },
-  { date: '2026-09-18', tag: 'shipped', rev: 'rev-1.0',  text: 'Cali Garage Ops · rev-1.0, o CEP já traz o endereço do cliente.' },
 ] as const;
 
 export interface FAQEntry {

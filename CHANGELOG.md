@@ -9,6 +9,16 @@ and this project uses revision-based versioning (`rev-X.Y`).
 
 ---
 
+## [rev-2.22.1] — 2026-12-02
+
+Virada do mês.
+
+### Changed
+
+- **Pílula de status: `3 slots nov/26` → `3 slots dez/26`** (`dec/26` no EN) em `lib/constants.ts`, `lib/i18n/pt.ts` e `lib/i18n/en.ts`. A métrica "Próximo slot" segue **03**, alinhada com a pílula.
+- **Changelog público:** entra Starck `2026-11-28` `rev-0.69` (terceira leva de artes nas galerias das marcas, data e tag conferidas no repo) e sai Cali Garage Ops `2026-09-18`, a mais antiga, mantendo **7 linhas** nos três arrays casados.
+- Contagem sem mudança: **16 no ar** (Evogest segue na conta: a entrega está no ar, quem encerrou a operação foi o cliente) e **03 em construção**. Bio do founder intacta.
+
 ## [rev-2.22.0] — 2026-11-20
 
 Upgrade de framework por segurança (Next 16, React 19), revisão de copy e de design pra tirar a cara de "dashboard feito por IA", e três bugs que já estavam em produção: o 404 da marca que nunca aparecia, o agente espremido no celular e o 404 sem fundo no botão. O repositório saiu de `~/Desktop` (iCloud) para `~/projetos/donadaolabs-website`: build de 20 min para 6 s.

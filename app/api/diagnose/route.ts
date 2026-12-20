@@ -75,6 +75,25 @@ export async function POST(req: NextRequest): Promise<Response> {
   } catch {
     return json({ message: 'invalid json' }, 400);
   }
+  // Rede de segurança: nenhuma exceção inesperada chega ao visitante como erro.
+  // Ele recebe o diagnóstico genérico, com os botões de contato funcionando.
+  try {
+    return await handle(req, body);
+  } catch (e) {
+    console.error('[diagnose] EXCEÇÃO NÃO TRATADA:', (e as Error).stack ?? e);
+    return json(
+      {
+        ok: true,
+        diagnostico: fallbackDiagnostico(normalizeLang(body.lang)),
+        fallback: true,
+        capRemaining: 0,
+      },
+      200,
+    );
+  }
+}
+
+async function handle(req: NextRequest, body: DiagnoseBody): Promise<Response> {
 
   const action = body.action ?? 'diagnose';
   const { question, email, clientId } = body;
@@ -175,20 +194,28 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   // 4) Anthropic
   const lang = normalizeLang(body.lang);
-  let raw: unknown;
+  // Se o provedor falhar, tenta mais uma vez. Se falhar de novo, o visitante
+  // recebe o diagnóstico genérico com os botões de contato, nunca uma tela de
+  // erro. O detalhe do provedor fica no log do servidor, não vai pro visitante.
+  let raw: unknown = null;
+  let providerDown = false;
   try {
     raw = await callAnthropic(question, lang);
-  } catch (e) {
-    // O detalhe do provedor fica no log do servidor, não vai pro visitante.
-    console.error('[anthropic]', (e as Error).message);
-    return json({ message: 'AI provider error' }, 502);
+  } catch (e1) {
+    console.error('[anthropic] 1ª tentativa:', (e1 as Error).message);
+    try {
+      raw = await callAnthropic(question, lang);
+    } catch (e2) {
+      console.error('[anthropic] FORA, devolvendo diagnóstico genérico:', (e2 as Error).message);
+      providerDown = true;
+    }
   }
 
   // Conferência no servidor. JSON que não serve vira o diagnóstico genérico
   // (rota "sob_medida") e fica registrado: a tela nunca quebra.
   const parsed = parseDiagnostico(raw);
   const isFallback = parsed === null;
-  if (isFallback) {
+  if (isFallback && !providerDown) {
     console.error('[diagnose] saída inválida do modelo:', JSON.stringify(raw).slice(0, 600));
   }
   const diagnostico: Diagnostico = parsed ?? fallbackDiagnostico(lang);
@@ -203,8 +230,11 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (!isFallback) {
     await redis('SET', [askedKey, '1', 'EX', String(ASKED_TTL_SECONDS)]);
   }
-  const ipBumped = (await redis('INCR', [ipCountKey])) as number;
-  if (ipBumped === 1) await redis('EXPIRE', [ipCountKey, String(IP_WINDOW_SECONDS)]);
+  // Com o provedor fora nada foi gasto: não conta no IP nem no teto diário.
+  if (!providerDown) {
+    const ipBumped = (await redis('INCR', [ipCountKey])) as number;
+    if (ipBumped === 1) await redis('EXPIRE', [ipCountKey, String(IP_WINDOW_SECONDS)]);
+  }
   if (effectiveEmail) {
     const promises: Array<Promise<unknown>> = [];
     if (!storedEmail) {
@@ -215,8 +245,10 @@ export async function POST(req: NextRequest): Promise<Response> {
     }
     if (promises.length > 0) await Promise.all(promises);
   }
-  await redis('INCR', [capKey]);
-  await redis('EXPIRE', [capKey, String(60 * 60 * 26)]);
+  if (!providerDown) {
+    await redis('INCR', [capKey]);
+    await redis('EXPIRE', [capKey, String(60 * 60 * 26)]);
+  }
 
   // 6) notifica founder em todos os canais configurados.
   // Awaited (não fire-and-forget) — em Vercel serverless o processo morre
@@ -228,7 +260,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       `IP: ${ip}\n` +
       `UA: ${ua.slice(0, 60)}\n` +
       `cap: ${used + 1}/${DAILY_CAP}\n\n` +
-      `rota: ${diagnostico.rota} (alt: ${diagnostico.alternativa})${isFallback ? ' · FALLBACK' : ''}\n` +
+      `rota: ${diagnostico.rota} (alt: ${diagnostico.alternativa})${providerDown ? ' · ⚠️ PROVEDOR DE IA FORA, visitante recebeu o genérico' : isFallback ? ' · FALLBACK' : ''}\n` +
       `setor: ${diagnostico.setor || '(não disse)'} · base: ${diagnostico.base}` +
       `${diagnostico.aviso_caixa ? ' · pediu frente de caixa' : ''}\n\n` +
       `PERGUNTA:\n${question.slice(0, 400)}\n\n` +
@@ -303,6 +335,7 @@ async function callAnthropic(question: string, lang: DiagnoseLang): Promise<unkn
         format: { type: 'json_schema', schema: DIAGNOSTICO_JSON_SCHEMA },
       },
     }),
+    signal: AbortSignal.timeout(20000),
   });
 
   const data = (await r.json()) as AnthropicResponse;
@@ -440,20 +473,26 @@ async function redis(cmd: RedisCommand, args: string[] = []): Promise<unknown> {
   const token = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.UPSTASH_REDIS_TOKEN;
   if (isPlaceholder(url) || isPlaceholder(token)) return memoryStore(cmd, args);
 
-  const path = args.map(encodeURIComponent).join('/');
-  const r = await fetch(`${url}/${cmd}/${path}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  const data = (await r.json()) as { result?: unknown; error?: string };
-
-  // Misconfig fail-loud: rate-limit/cap/email-gate dependem de ler/escrever
-  // estado. Se o Upstash rejeitar (WRONGPASS, token errado, etc), seguir
-  // adiante deixa o agent sem proteção. Melhor explodir uma vez e investigar.
-  if (!r.ok || data.error) {
-    throw new Error(`Upstash ${r.status}: ${data.error ?? r.statusText}`);
+  // O agente nunca cai por causa do banco de limites. Em 20/12/2026 o banco do
+  // Upstash tinha sumido (DNS não resolvia) e toda chamada respondia 500 pro
+  // visitante. Qualquer falha aqui (rede, resposta que não é JSON, token
+  // recusado) cai pros limites em memória, que valem por instância e não
+  // sobrevivem a cold start, e grita no log pra alguém consertar o banco.
+  try {
+    const path = args.map(encodeURIComponent).join('/');
+    const r = await fetch(`${url}/${cmd}/${path}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(3000),
+    });
+    const data = (await r.json()) as { result?: unknown; error?: string };
+    if (!r.ok || data.error) {
+      throw new Error(`Upstash ${r.status}: ${data.error ?? r.statusText}`);
+    }
+    return data.result;
+  } catch (e) {
+    console.error('[upstash] FORA, limites em memória:', (e as Error).message);
+    return memoryStore(cmd, args);
   }
-
-  return data.result;
 }
 
 interface MemEntry {

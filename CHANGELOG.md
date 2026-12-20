@@ -9,6 +9,26 @@ and this project uses revision-based versioning (`rev-X.Y`).
 
 ---
 
+## [rev-2.23.1] — 2026-12-20
+
+O agente não pode falhar: é a alma do site (Vinicius, 20/12/2026).
+
+### Fixed
+
+- **Agente fora do ar em produção (erro 500 pra todo visitante).** O banco do Upstash (`prepared-terrier-122856.upstash.io`) não existe mais: o endereço não resolve no DNS. A função `redis` de `app/api/diagnose/route.ts` explodia em qualquer falha, então toda chamada morria antes de chegar no modelo. Achado no teste pós-deploy da rev-2.23.0; o trecho não tinha sido alterado naquela leva, então o defeito já existia no ar antes dela. Não dá pra dizer desde quando: o plano Hobby só guarda 30 minutos de log.
+
+### Changed
+
+- **Banco de limites nunca derruba o agente.** Qualquer falha do Upstash (rede, resposta que não é JSON, token recusado) cai pros limites em memória e registra `[upstash] FORA` no log. Sai a regra antiga de "explodir e investigar". Chamada ao Upstash com limite de 3 segundos.
+- **Provedor de IA fora não vira erro.** A chamada ao modelo tem limite de 20 segundos e uma segunda tentativa. Se as duas falharem, o visitante recebe o diagnóstico genérico com os botões de contato (resposta 200, `fallback: true`), sem gastar o grátis dele nem contar no IP e no teto diário. O aviso que vai pro founder sai marcado "PROVEDOR DE IA FORA". Sai o erro 502.
+- **Rede de segurança na rota:** exceção inesperada em qualquer ponto também devolve o diagnóstico genérico, e fica no log como `EXCEÇÃO NÃO TRATADA`.
+
+### Pendente
+
+- **Recriar o banco no Upstash** e atualizar `UPSTASH_REDIS_URL` e `UPSTASH_REDIS_TOKEN` na Vercel e no `.env.local`. Até lá os limites vivem na memória de cada instância: o teto diário de 100, o "1 grátis por navegador" e o "3 por rede" se perdem em cold start.
+
+---
+
 ## [rev-2.23.0] — 2026-12-20
 
 Donadão Ops entra no site como produto e o Agente Diagnóstico passa a classificar o visitante em rotas. Preços ainda "Sob consulta". Story em `docs/stories/1.3.donadao-ops.story.md`.

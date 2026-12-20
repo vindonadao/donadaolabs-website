@@ -142,9 +142,9 @@ export const en: Dictionary = {
         metric: 'Orders, clients and catalog in one place',
       },
       {
-        kind: 'Site + Ops · Auto repair',
-        title: 'Site + Ops running the auto shop',
-        desc: 'A site presenting services, capturing leads and opening a direct channel with the client, plus Ops running the shop’s day-to-day.',
+        kind: 'Landing page · Auto repair',
+        title: 'Institutional site for an auto shop',
+        desc: 'Landing page presenting services, capturing leads and opening a direct channel with the client. A real site for a business that lives offline.',
         metric: '↑ web quotes',
       },
       {

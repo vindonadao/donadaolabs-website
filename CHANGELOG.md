@@ -7,7 +7,11 @@ and this project uses revision-based versioning (`rev-X.Y`).
 
 ## [Unreleased]
 
-Donadão Ops entra no site como produto e o Agente Diagnóstico passa a classificar o visitante em rotas. Ainda sem tag: falta definir preço e publicar. Story em `docs/stories/1.3.donadao-ops.story.md`.
+---
+
+## [rev-2.23.0] — 2026-12-20
+
+Donadão Ops entra no site como produto e o Agente Diagnóstico passa a classificar o visitante em rotas. Preços ainda "Sob consulta". Story em `docs/stories/1.3.donadao-ops.story.md`.
 
 ### Added
 
@@ -21,7 +25,8 @@ Donadão Ops entra no site como produto e o Agente Diagnóstico passa a classifi
 
 ### Changed
 
-- **Card da Cali Garage**: passa a "Site + Ops de gestão da oficina", com link principal pra `/ops?setor=oficina` e secundário pro site do cliente.
+- **Card de case com dois links** (`opsSetor` em `lib/constants.ts`): o código aceita um case que leva pra `/ops?setor=...` com link secundário pro site. **Nenhum case usa ainda**: o da Cali Garage segue como site institucional, porque o cliente não autorizou e o critério escrito em `PRODUCTS_LIVE_COUNT` diz que o Cali Garage Ops conta sem virar case.
+- **FAQ "Vocês mantêm o sistema depois?"**: sai "retainer leve", entra garantia de 30 dias, manutenção como ajuste pontual e mensalidade como pagar pra usar o sistema. O FAQ do Ops e o texto de pagamento citam os mesmos 30 dias.
 - **Exemplos do agente no hero**: entram o da barbearia e o do síndico, que caem na rota Ops.
 - **Menu**: os links aparecem a partir de 1024px e a pílula de status a partir de 1280px (com sete itens o menu quebrava em telas médias). A troca de idioma mantém a página atual.
 - `Faq` virou componente genérico (`title` + `items`), usado na home e na página do Ops.
@@ -39,6 +44,7 @@ Donadão Ops entra no site como produto e o Agente Diagnóstico passa a classifi
 - A Cali Garage não autorizou publicar dados: a seção de case virou exemplo ilustrativo, sem números nem nome de cliente.
 - WhatsApp dos botões do site: +55 13 99721-7344.
 - O prompt do agente apresenta a Donadão Labs como "laboratório de software brasileiro".
+- Garantia de 30 dias. Manutenção é alteração pontual fora da garantia ou pequena atualização pedida; mensalidade é pagar pra usar o sistema e depende do sistema.
 
 ---
 

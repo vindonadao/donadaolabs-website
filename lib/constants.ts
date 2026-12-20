@@ -272,13 +272,12 @@ export const CASES: readonly Case[] = [
   {
     num: '03',
     client: 'Cali Garage',
-    kind: 'Site + Ops · Manutenção veicular',
-    meta: 'Site + Ops · Manutenção veicular',
-    title: 'Site + Ops de gestão da oficina',
-    desc: 'Site de apresentação dos serviços, com captação de contato e canal direto com o cliente, e o Ops na gestão do dia a dia da oficina.',
+    kind: 'Landing page · Manutenção veicular',
+    meta: 'Landing page · Manutenção veicular',
+    title: 'Site institucional para oficina',
+    desc: 'Landing de apresentação dos serviços, captação de contato e canal direto com o cliente. Site real para um negócio que vive offline.',
     metric: '↑ orçamentos via web',
     href: 'https://caligarage.com.br',
-    opsSetor: 'oficina',
     stack: ['Next.js', 'TypeScript', 'Tailwind', 'Vercel'],
     logo: {
       image: '/clients/cali-garage.png',

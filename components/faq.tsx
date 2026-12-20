@@ -2,26 +2,26 @@
 
 import { useState } from 'react';
 import { SectionHeader } from '@/components/section-header';
-import type { Dictionary } from '@/lib/i18n';
-
 interface FaqProps {
-  dict: Dictionary;
+  title: string;
+  items: readonly { q: string; a: string }[];
 }
 
-export function Faq({ dict }: FaqProps): React.ReactElement {
+/** Lista de perguntas em sanfona. Usada na home e na página do Ops. */
+export function Faq({ title, items }: FaqProps): React.ReactElement {
   const [open, setOpen] = useState(0);
 
   return (
     <section id="faq" className="border-t border-white/[0.08]">
-      <SectionHeader title={dict.faq.title} />
+      <SectionHeader title={title} />
       <div className="px-6 md:px-10">
         <div className="overflow-hidden rounded-brand-lg border border-white/[0.08] bg-charcoal">
-          {dict.faq.items.map((f, i) => {
+          {items.map((f, i) => {
             const isOpen = open === i;
             return (
               <div
                 key={f.q}
-                className={i < dict.faq.items.length - 1 ? 'border-b border-white/[0.08]' : ''}
+                className={i < items.length - 1 ? 'border-b border-white/[0.08]' : ''}
               >
                 <button
                   type="button"

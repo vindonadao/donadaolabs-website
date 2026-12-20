@@ -39,7 +39,7 @@ export function Hero({ dict, lang }: HeroProps): React.ReactElement {
           </p>
         </div>
 
-        <div className="mt-14">
+        <div id="agente" className="mt-14 scroll-mt-24">
           <LiveAgent dict={dict} lang={lang} />
           {/* Fallback SSR: caminho de conversão sobrevive mesmo se o JS do agente falhar. */}
           <div className="mt-3.5 font-mono text-[12px] text-offwhite/40">

@@ -13,6 +13,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     'en-US': `${SITE.url}/en/privacidade`,
     'x-default': `${SITE.url}/pt/privacidade`,
   };
+  const opsLanguages = {
+    'pt-BR': `${SITE.url}/pt/ops`,
+    'en-US': `${SITE.url}/en/ops`,
+    'x-default': `${SITE.url}/pt/ops`,
+  };
   const brandLanguages = {
     'pt-BR': `${SITE.url}/pt/brand`,
     'en-US': `${SITE.url}/en/brand`,
@@ -33,6 +38,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.9,
       alternates: { languages },
+    },
+    {
+      url: `${SITE.url}/pt/ops`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+      alternates: { languages: opsLanguages },
+    },
+    {
+      url: `${SITE.url}/en/ops`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+      alternates: { languages: opsLanguages },
     },
     {
       url: `${SITE.url}/pt/brand`,

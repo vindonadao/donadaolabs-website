@@ -219,6 +219,11 @@ export interface Case {
   href: string | null;
   /** Quando `true`, renderiza com selo "◆ interno" (roxo) e sem affordance de clique */
   internal?: boolean;
+  /**
+   * Quando presente, o link principal do card vai pra página do Ops já nesse
+   * setor (`/[lang]/ops?setor=...`) e o `href` vira link secundário ("ver o site").
+   */
+  opsSetor?: 'oficina' | 'barbearia' | 'comercio' | 'servico';
   stack: readonly string[];
   logo: {
     image: string | null;
@@ -267,12 +272,13 @@ export const CASES: readonly Case[] = [
   {
     num: '03',
     client: 'Cali Garage',
-    kind: 'Landing page · Manutenção veicular',
-    meta: 'Landing page · Manutenção veicular',
-    title: 'Site institucional para oficina',
-    desc: 'Landing de apresentação dos serviços, captação de contato e canal direto com o cliente. Site real para um negócio que vive offline.',
+    kind: 'Site + Ops · Manutenção veicular',
+    meta: 'Site + Ops · Manutenção veicular',
+    title: 'Site + Ops de gestão da oficina',
+    desc: 'Site de apresentação dos serviços, com captação de contato e canal direto com o cliente, e o Ops na gestão do dia a dia da oficina.',
     metric: '↑ orçamentos via web',
     href: 'https://caligarage.com.br',
+    opsSetor: 'oficina',
     stack: ['Next.js', 'TypeScript', 'Tailwind', 'Vercel'],
     logo: {
       image: '/clients/cali-garage.png',

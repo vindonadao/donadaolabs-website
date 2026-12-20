@@ -3,6 +3,8 @@
  * O type aqui é a fonte da verdade: PT e EN são `Dictionary` literais.
  */
 
+import type { Base, Nucleo, Rota } from '@/lib/diagnostico';
+
 export interface Dictionary {
   meta: {
     /** Tagline curto exibido no `<title>` da aba. Sai depois do nome do site. */
@@ -88,6 +90,8 @@ export interface Dictionary {
       desc: string;
       metric: string;
     }[];
+    /** Rótulo do link secundário de um card que aponta pra página do Ops. */
+    siteLink: string;
   };
   products: {
     eyebrow: string;
@@ -147,6 +151,8 @@ export interface Dictionary {
     sub: string;
     button: string;
     orPrefix: string;
+    /** Botão de WhatsApp ao lado do agendamento. */
+    whatsapp: string;
   };
   agent: {
     /** Header pill com bolinha pulsante verde. */
@@ -191,6 +197,31 @@ export interface Dictionary {
     };
     errorOffline: string;
     privacy: string;
+    /** Cartão de resultado do diagnóstico (rota, sinais, módulos, CTAs). */
+    result: {
+      /** Rótulo das etiquetas com o que o visitante escreveu. */
+      youSaid: string;
+      /** Nome de exibição de cada rota. */
+      routeNames: Record<Rota, string>;
+      /** Prefixo da linha da rota alternativa. */
+      alsoFits: string;
+      /** Cabeçalhos da tabela do cartão de Ops. */
+      tableEvery: string;
+      tableYours: string;
+      /** Nome das cinco partes do Ops, coluna "em todo negócio". */
+      nucleos: Record<Nucleo, string>;
+      ctaOps: string;
+      ctaSchedule: string;
+      ctaWhatsapp: string;
+      answerWhatsapp: string;
+      /** Linha discreta quando o visitante pediu frente de caixa. */
+      cashNote: string;
+      /** Mensagens prontas do WhatsApp. Placeholders: {setor}, {rota}, {pergunta}. */
+      waOps: string;
+      waOpsNoSector: string;
+      waOther: string;
+      waQuestion: string;
+    };
   };
   ship: {
     ariaLabel: string;
@@ -210,6 +241,73 @@ export interface Dictionary {
     privacy: string;
     /** Rótulo do grupo de links para os jogos próprios (Lab). */
     games: string;
+    whatsapp: string;
+  };
+  /** Mensagem pronta do WhatsApp nos botões gerais do site (CTA final, rodapé). */
+  whatsappMessage: string;
+  /** Faixa do produto na home, acima de "O que entregamos". */
+  opsStrip: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    link: string;
+  };
+  /** Página do Donadão Ops (`/[lang]/ops`). */
+  ops: {
+    meta: { title: string; description: string };
+    hero: {
+      eyebrow: string;
+      title: string;
+      sub: string;
+      ctaWhatsapp: string;
+      ctaDemo: string;
+    };
+    questions: { q: string; a: string }[];
+    selector: {
+      title: string;
+      /** Cabeçalho da coluna fixa da tabela. */
+      tableEvery: string;
+      hint: string;
+      hintLink: string;
+      /** Conteúdo por setor: o nome da opção e as cinco partes traduzidas. */
+      sectors: Record<Base, { label: string; rows: Record<Nucleo, string> }>;
+    };
+    beforeAfter: {
+      title: string;
+      beforeLabel: string;
+      afterLabel: string;
+      before: string[];
+      after: string[];
+    };
+    /** Exemplo ilustrativo (sem dado de cliente). */
+    example: {
+      eyebrow: string;
+      title: string;
+      body: string;
+      note: string;
+    };
+    included: {
+      title: string;
+      items: string[];
+      addonsTitle: string;
+      addons: string[];
+    };
+    editions: {
+      title: string;
+      essencial: { name: string; body: string; forWhom: string };
+      completo: { name: string; body: string; forWhom: string; badge: string };
+      from: string;
+      onRequest: string;
+      payment: string;
+      /** Âncora com faixa: placeholders {min} e {max}. */
+      anchorRange: string;
+      /** Âncora só com piso: placeholder {min}. */
+      anchorFrom: string;
+    };
+    faq: { title: string; items: { q: string; a: string }[] };
+    cta: { text: string; whatsapp: string; schedule: string };
+    /** Mensagem pronta do WhatsApp nos botões da página. Placeholder: {setor}. */
+    waMessage: string;
   };
   notFound: {
     badge: string;

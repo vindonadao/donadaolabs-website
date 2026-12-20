@@ -10,6 +10,7 @@ import { Hero } from '@/components/hero';
 import { Manifesto } from '@/components/manifesto';
 import { Metrics } from '@/components/metrics';
 import { Nav } from '@/components/nav';
+import { OpsStrip } from '@/components/ops-strip';
 import { Products } from '@/components/products';
 import { Services } from '@/components/services';
 import { Stack } from '@/components/stack';
@@ -61,19 +62,20 @@ export default async function HomePage({ params }: HomePageProps): Promise<React
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productsJsonLd) }}
       />
-      <Nav dict={dict} lang={lang} />
+      <Nav dict={dict} lang={lang} onHome />
       <main>
         <Hero dict={dict} lang={lang} />
         <Metrics dict={dict} />
         <Stack dict={dict} />
+        <OpsStrip dict={dict} lang={lang} />
         <Services dict={dict} />
         <Approach dict={dict} />
-        <Cases dict={dict} />
+        <Cases dict={dict} lang={lang} />
         <Products dict={dict} />
         <Manifesto dict={dict} />
         <Changelog dict={dict} />
         <Founder dict={dict} />
-        <Faq dict={dict} />
+        <Faq title={dict.faq.title} items={dict.faq.items} />
         <Cta dict={dict} />
       </main>
       <Footer dict={dict} lang={lang} />

@@ -7,6 +7,39 @@ and this project uses revision-based versioning (`rev-X.Y`).
 
 ## [Unreleased]
 
+Donadão Ops entra no site como produto e o Agente Diagnóstico passa a classificar o visitante em rotas. Ainda sem tag: falta definir preço e publicar. Story em `docs/stories/1.3.donadao-ops.story.md`.
+
+### Added
+
+- **Página `/pt/ops` e `/en/ops`** (`app/[lang]/ops/page.tsx`): hero, as três perguntas, seletor "Qual é o seu negócio?" com a tabela das cinco partes, antes e depois, exemplo, inclusos e adicionais, duas edições, FAQ próprio (com JSON-LD) e CTA. `?setor=` abre o exemplo certo; valor fora das quatro opções vira a quinta, saneado (`limparSetor`), com o conteúdo de `?base=` ou de comércio de bairro. Canonical sem o parâmetro, entrada no sitemap.
+- **`lib/ops.config.ts`**: preços por edição e por moeda (`null` mostra "Sob consulta"), âncora de preço, URL da demo, depoimento e métricas do case (vazios, blocos ocultos).
+- **Agente com saída estruturada** (`lib/diagnostico.ts`, `lib/diagnostico-prompt.ts`): o modelo devolve JSON com `rota`, `alternativa`, `setor`, `base`, `sinais`, `diagnostico`, `modulos`, `pergunta` e `aviso_caixa`. Conferência à mão no servidor, sem dependência nova; JSON que não serve cai no diagnóstico genérico e não gasta o grátis do visitante.
+- **Cartão de resultado** (`components/agent-result.tsx`): um por rota. O de Ops mostra a tabela "Em todo negócio / No seu" e leva pra página do Ops; os demais seguem levando pro agendamento. O resultado fica guardado no navegador.
+- **Botões de WhatsApp** com mensagem pronta (`components/whatsapp-link.tsx`, `lib/whatsapp.ts`) no cartão do agente, na página do Ops, no CTA final e no rodapé. Só aparecem com `NEXT_PUBLIC_WHATSAPP_NUMBER` definido.
+- **Faixa "Donadão Ops" na home**, acima de "O que entregamos", e **"Ops" como primeiro item do menu**.
+- Eventos no GA4: `diagnostico_rota`, `whatsapp_click`, `ops_setor_selecionado`, `ops_demo_click`.
+
+### Changed
+
+- **Card da Cali Garage**: passa a "Site + Ops de gestão da oficina", com link principal pra `/ops?setor=oficina` e secundário pro site do cliente.
+- **Exemplos do agente no hero**: entram o da barbearia e o do síndico, que caem na rota Ops.
+- **Menu**: os links aparecem a partir de 1024px e a pílula de status a partir de 1280px (com sete itens o menu quebrava em telas médias). A troca de idioma mantém a página atual.
+- `Faq` virou componente genérico (`title` + `items`), usado na home e na página do Ops.
+
+### Fixed
+
+- **Âncoras do menu fora da home**: em `/privacidade` os links `#secao` não levavam a lugar nenhum. Agora apontam pra home (`/pt#secao`).
+- **Erro 502 do agente** não devolve mais ao visitante a mensagem crua do provedor.
+
+### Decisões do Vinicius (19 e 20/12/2026)
+
+- Conferência do JSON à mão, sem Zod.
+- Âncora de preço pela faixa do cardápio: R$ 17.900 a R$ 34.900 (em euro, a partir de € 9.900).
+- "Digitação por IA" e "instalar como aplicativo" são adicionais, não inclusos.
+- A Cali Garage não autorizou publicar dados: a seção de case virou exemplo ilustrativo, sem números nem nome de cliente.
+- WhatsApp dos botões do site: +55 13 99721-7344.
+- O prompt do agente apresenta a Donadão Labs como "laboratório de software brasileiro".
+
 ---
 
 ## [rev-2.22.1] — 2026-12-02

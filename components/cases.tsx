@@ -1,8 +1,9 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { CaseMark } from '@/components/case-mark';
 import { SectionHeader } from '@/components/section-header';
 import { CASES, type Case, type CaseStyle } from '@/lib/constants';
-import type { Dictionary } from '@/lib/i18n';
+import type { Dictionary, Locale } from '@/lib/i18n';
 
 const FONT_STYLES: Record<CaseStyle, string> = {
   serif: 'font-["Instrument_Serif",Georgia,serif] italic font-normal tracking-[-0.005em]',
@@ -13,6 +14,7 @@ const FONT_STYLES: Record<CaseStyle, string> = {
 
 interface CasesProps {
   dict: Dictionary;
+  lang: Locale;
 }
 
 function CaseLogoLockup({ c }: { c: Case }): React.ReactElement {
@@ -122,7 +124,44 @@ function CaseCardContent({ c, labels }: CaseCardContentProps): React.ReactElemen
   );
 }
 
-function CaseCard({ c, labels }: { c: Case; labels: Dictionary['cases'] }): React.ReactElement {
+function CaseCard({
+  c,
+  labels,
+  lang,
+}: {
+  c: Case;
+  labels: Dictionary['cases'];
+  lang: Locale;
+}): React.ReactElement {
+  // Card com dois destinos: o principal é a página do Ops, o secundário é o
+  // site do cliente. Um <a> não pode morar dentro de outro, então o card vira
+  // <article> e o link principal se estica por cima dele (after:inset-0); o
+  // secundário fica acima, com z-index próprio.
+  if (c.opsSetor && c.href) {
+    return (
+      <article className="group relative rounded-brand-lg border border-white/[0.08] bg-charcoal p-6 text-offwhite transition-all duration-200 focus-within:-translate-y-1 focus-within:border-accent focus-within:shadow-card-hover hover:-translate-y-1 hover:border-accent hover:shadow-card-hover">
+        <CaseCardContent c={c} labels={labels} />
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px]">
+          <Link
+            href={`/${lang}/ops?setor=${c.opsSetor}`}
+            aria-label={c.title}
+            className="text-accent no-underline after:absolute after:inset-0 after:content-['']"
+          >
+            Donadão Ops →
+          </Link>
+          <a
+            href={c.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative z-10 text-offwhite/55 underline-offset-2 transition-colors hover:text-offwhite hover:underline"
+          >
+            {labels.siteLink} ↗
+          </a>
+        </div>
+      </article>
+    );
+  }
+
   if (c.internal === true || c.href === null) {
     return (
       <article
@@ -164,7 +203,7 @@ function localizeCase(c: Case, item: Dictionary['cases']['items'][number] | unde
   };
 }
 
-export function Cases({ dict }: CasesProps): React.ReactElement {
+export function Cases({ dict, lang }: CasesProps): React.ReactElement {
   const items = CASES.map((c, i) => localizeCase(c, dict.cases.items[i]));
 
   return (
@@ -176,7 +215,7 @@ export function Cases({ dict }: CasesProps): React.ReactElement {
       />
       <div className="grid grid-cols-1 gap-4 px-6 pb-6 md:grid-cols-2 md:px-10">
         {items.map((c) => (
-          <CaseCard key={c.num} c={c} labels={dict.cases} />
+          <CaseCard key={c.num} c={c} labels={dict.cases} lang={lang} />
         ))}
       </div>
     </section>

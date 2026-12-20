@@ -1,13 +1,16 @@
 /**
- * /api/diagnose — agent de diagnóstico (rev-2.0)
+ * /api/diagnose — agente de diagnóstico (rev-2.23)
  *
  * O QUE FAZ:
- *   - Recebe POST { action, question, email, clientId }
+ *   - Recebe POST { action, question, email, clientId, lang }
  *   - Cap diário global de 100 diagnósticos (configurável)
  *   - Rate-limit de 10s por IP
- *   - Email gate: 2ª pergunta sem email → 403 NEED_EMAIL
- *   - Chama Anthropic Claude Haiku 4.5
- *   - Notifica founder via WhatsApp (Z-API)
+ *   - Email gate: 1 diagnóstico grátis por navegador e 3 por IP em 24h;
+ *     depois disso, sem email → 403 NEED_EMAIL
+ *   - Chama Anthropic Claude Haiku 4.5 com saída estruturada (JSON schema)
+ *   - Confere o JSON no servidor; se não servir, devolve o diagnóstico
+ *     genérico (rota "sob_medida") em vez de quebrar a tela
+ *   - Notifica o founder por Telegram (e WhatsApp via Z-API, se configurado)
  *
  * VARS DE AMBIENTE (ver .env.example):
  *   ANTHROPIC_API_KEY      chave do console.anthropic.com
@@ -28,11 +31,15 @@
  */
 
 import { NextResponse, type NextRequest } from 'next/server';
+import { fallbackDiagnostico, parseDiagnostico, type Diagnostico } from '@/lib/diagnostico';
+import { DIAGNOSTICO_JSON_SCHEMA, buildSystemPrompt } from '@/lib/diagnostico-prompt';
 
 const DAILY_CAP = 100;
 const RATE_LIMIT_SECONDS = 10;
 const MODEL = 'claude-haiku-4-5';
-const MAX_TOKENS = 500;
+// O JSON com as cinco partes do Ops passa fácil de 500 tokens; 1200 dá folga
+// sem deixar o modelo se alongar (os tamanhos de cada campo vão no prompt).
+const MAX_TOKENS = 1200;
 const ASKED_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 dias
 const IP_FREE_LIMIT = 3; // diagnósticos grátis por IP antes do email gate (folga p/ CGNAT)
 const IP_WINDOW_SECONDS = 60 * 60 * 24; // janela de 24h do contador por IP
@@ -59,7 +66,6 @@ interface ErrorPayload {
   /** Só no NEED_EMAIL: 'client' = este navegador já rodou · 'ip' = a rede (IP) estourou a cota. */
   reason?: 'client' | 'ip';
   message: string;
-  detail?: string;
 }
 
 export async function POST(req: NextRequest): Promise<Response> {
@@ -169,20 +175,34 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   // 4) Anthropic
   const lang = normalizeLang(body.lang);
-  let diagnostic: string;
+  let raw: unknown;
   try {
-    diagnostic = await callAnthropic(question, lang);
+    raw = await callAnthropic(question, lang);
   } catch (e) {
-    const msg = (e as Error).message;
-    console.error('[anthropic]', msg);
-    return json({ message: 'AI provider error', detail: msg }, 502);
+    // O detalhe do provedor fica no log do servidor, não vai pro visitante.
+    console.error('[anthropic]', (e as Error).message);
+    return json({ message: 'AI provider error' }, 502);
   }
+
+  // Conferência no servidor. JSON que não serve vira o diagnóstico genérico
+  // (rota "sob_medida") e fica registrado: a tela nunca quebra.
+  const parsed = parseDiagnostico(raw);
+  const isFallback = parsed === null;
+  if (isFallback) {
+    console.error('[diagnose] saída inválida do modelo:', JSON.stringify(raw).slice(0, 600));
+  }
+  const diagnostico: Diagnostico = parsed ?? fallbackDiagnostico(lang);
 
   // 5) persiste estado nos DOIS gates + incrementa cap.
   // clientId: marca "já rodou" (1 grátis por navegador).
   // IP: incrementa o contador; na 1ª contagem fixa a janela de 24h (window fixo,
   // reseta diariamente — não fica deslizando e prendendo IP de rede movimentada).
-  await redis('SET', [askedKey, '1', 'EX', String(ASKED_TTL_SECONDS)]);
+  // No fallback o visitante não recebeu o diagnóstico dele, então o grátis do
+  // navegador não é gasto. O contador por IP e o cap diário contam do mesmo
+  // jeito, porque a chamada ao modelo foi feita e paga.
+  if (!isFallback) {
+    await redis('SET', [askedKey, '1', 'EX', String(ASKED_TTL_SECONDS)]);
+  }
   const ipBumped = (await redis('INCR', [ipCountKey])) as number;
   if (ipBumped === 1) await redis('EXPIRE', [ipCountKey, String(IP_WINDOW_SECONDS)]);
   if (effectiveEmail) {
@@ -208,11 +228,17 @@ export async function POST(req: NextRequest): Promise<Response> {
       `IP: ${ip}\n` +
       `UA: ${ua.slice(0, 60)}\n` +
       `cap: ${used + 1}/${DAILY_CAP}\n\n` +
+      `rota: ${diagnostico.rota} (alt: ${diagnostico.alternativa})${isFallback ? ' · FALLBACK' : ''}\n` +
+      `setor: ${diagnostico.setor || '(não disse)'} · base: ${diagnostico.base}` +
+      `${diagnostico.aviso_caixa ? ' · pediu frente de caixa' : ''}\n\n` +
       `PERGUNTA:\n${question.slice(0, 400)}\n\n` +
-      `RESPOSTA:\n${diagnostic.slice(0, 700)}`,
+      `RESPOSTA:\n${diagnostico.diagnostico.slice(0, 700)}`,
   );
 
-  return json({ ok: true, diagnostic, capRemaining: DAILY_CAP - used - 1 }, 200);
+  return json(
+    { ok: true, diagnostico, fallback: isFallback, capRemaining: DAILY_CAP - used - 1 },
+    200,
+  );
 }
 
 export async function OPTIONS(): Promise<Response> {
@@ -244,56 +270,21 @@ function isEmail(s: unknown): s is string {
 }
 
 interface AnthropicResponse {
-  content?: ReadonlyArray<{ text: string }>;
+  content?: ReadonlyArray<{ type: string; text?: string }>;
+  stop_reason?: string;
   error?: { message: string };
 }
 
-function buildPrompt(question: string, lang: DiagnoseLang): string {
-  if (lang === 'en') {
-    return [
-      'You are the diagnosis agent for Donadão Labs (a Brazilian AI-first software lab).',
-      'Reply IN ENGLISH, direct tone, no filler. Return in this EXACT format,',
-      'each block on a short line separated by a single line break:',
-      '',
-      'DIAGNOSIS: <1 sentence, ≤18 words>',
-      'SOLUTION: <1 sentence, ≤18 words>',
-      'SUGGESTED STACK: <3-4 items separated by commas>',
-      'TIMELINE: <range in weeks> (base scope)',
-      'NEXT STEP: <invite to book the diagnosis call or leave the email — never a question that needs answering here>',
-      '',
-      'RULES:',
-      "- Prefer Donadão Labs' production stack when it fits the case: Next.js, TypeScript, Postgres/Supabase, Vercel. Only suggest third-party SaaS (Contentful, Strapi, etc.) when the in-house stack genuinely does not cover it.",
-      '- TIMELINE is always a base-scope estimate — keep the "(base scope)".',
-      '- NEXT STEP pushes to booking or email: the visitor does not continue the conversation here.',
-      '',
-      'Problem: ' + question,
-    ].join('\n');
-  }
-  return [
-    'Você é o agente de diagnóstico do Donadão Labs (lab brasileiro de software IA-first).',
-    'Responda EM PORTUGUÊS, tom direto, sem rodeios. Devolva NESSE FORMATO EXATO,',
-    'cada bloco em uma linha curta separada por quebra de linha simples:',
-    '',
-    'DIAGNÓSTICO: <1 frase, ≤18 palavras>',
-    'SOLUÇÃO: <1 frase, ≤18 palavras>',
-    'STACK SUGERIDA: <3-4 itens separados por vírgula>',
-    'PRAZO: <faixa em semanas> (escopo base)',
-    'PRÓXIMO PASSO: <convite pra agendar o diagnóstico ou deixar o e-mail — nunca uma pergunta que exija resposta aqui>',
-    '',
-    'REGRAS:',
-    '- Prefira a stack de produção do Donadão Labs quando ela resolve o caso: Next.js, TypeScript, Postgres/Supabase, Vercel. Só sugira SaaS de terceiros (Contentful, Strapi, etc.) se a stack própria realmente não cobrir.',
-    '- O PRAZO é sempre estimativa de escopo base — mantenha o "(escopo base)".',
-    '- O PRÓXIMO PASSO empurra pro agendamento ou pro e-mail: o visitante não continua a conversa aqui.',
-    '',
-    'Problema: ' + question,
-  ].join('\n');
-}
-
-async function callAnthropic(question: string, lang: DiagnoseLang): Promise<string> {
+/**
+ * Chama o modelo e devolve o JSON já interpretado (ainda sem conferir: quem
+ * confere é `parseDiagnostico`). Devolve `null` quando a resposta não é um
+ * JSON aproveitável (cortada por max_tokens, recusa, texto fora do formato);
+ * o chamador trata `null` como saída inválida e cai no diagnóstico genérico.
+ * Só lança erro quando a API em si falha (rede, chave, 4xx/5xx).
+ */
+async function callAnthropic(question: string, lang: DiagnoseLang): Promise<unknown> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY missing');
-
-  const prompt = buildPrompt(question, lang);
 
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
@@ -305,13 +296,29 @@ async function callAnthropic(question: string, lang: DiagnoseLang): Promise<stri
     body: JSON.stringify({
       model: MODEL,
       max_tokens: MAX_TOKENS,
-      messages: [{ role: 'user', content: prompt }],
+      // Instrução no `system`, mensagem do visitante sozinha no turno `user`.
+      system: buildSystemPrompt(lang),
+      messages: [{ role: 'user', content: question }],
+      output_config: {
+        format: { type: 'json_schema', schema: DIAGNOSTICO_JSON_SCHEMA },
+      },
     }),
   });
 
   const data = (await r.json()) as AnthropicResponse;
   if (!r.ok) throw new Error(data.error?.message ?? 'Anthropic error');
-  return (data.content?.[0]?.text ?? '').trim();
+
+  if (data.stop_reason !== 'end_turn') {
+    console.error('[anthropic] stop_reason inesperado:', data.stop_reason);
+    return null;
+  }
+  const text = data.content?.find((b) => b.type === 'text')?.text ?? '';
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    console.error('[anthropic] resposta não é JSON:', text.slice(0, 300));
+    return null;
+  }
 }
 
 // Fan-out: dispara pra todos os canais configurados em paralelo.

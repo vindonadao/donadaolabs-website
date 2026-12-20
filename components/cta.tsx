@@ -1,5 +1,6 @@
 import { Ship } from '@/components/ship';
 import { TrackedCalLink } from '@/components/tracked-cal-link';
+import { WhatsappLink } from '@/components/whatsapp-link';
 import { LINKS, SITE } from '@/lib/constants';
 import type { Dictionary } from '@/lib/i18n';
 
@@ -27,13 +28,22 @@ export function Cta({ dict }: CtaProps): React.ReactElement {
         <p className="mx-auto mt-10 max-w-[560px] text-[18px] text-offwhite/55">
           {dict.cta.sub}
         </p>
-        <TrackedCalLink
-          href={LINKS.cal}
-          location="cta_final"
-          className="mt-9 inline-block rounded-[8px] bg-gradient-green px-6 py-3.5 text-[15px] font-semibold text-black transition-all duration-200 hover:-translate-y-1"
-        >
-          {dict.cta.button} →
-        </TrackedCalLink>
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+          <TrackedCalLink
+            href={LINKS.cal}
+            location="cta_final"
+            className="inline-block rounded-[8px] bg-gradient-green px-6 py-3.5 text-[15px] font-semibold text-black transition-all duration-200 hover:-translate-y-1"
+          >
+            {dict.cta.button} →
+          </TrackedCalLink>
+          <WhatsappLink
+            message={dict.whatsappMessage}
+            origem="cta_final"
+            className="inline-block rounded-[8px] border border-accent px-6 py-3.5 text-[15px] font-semibold text-accent transition-all duration-200 hover:-translate-y-1"
+          >
+            {dict.cta.whatsapp}
+          </WhatsappLink>
+        </div>
         <div className="mt-4.5 font-mono text-[11px] text-offwhite/55">
           {dict.cta.orPrefix}{' '}
           <a href={`mailto:${SITE.email}`} className="text-offwhite/55 underline-offset-2 hover:underline">

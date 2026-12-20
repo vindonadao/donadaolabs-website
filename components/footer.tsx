@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { LogoMark } from '@/components/logo-mark';
+import { WhatsappLink } from '@/components/whatsapp-link';
 import { PLAYGROUND_PRODUCTS } from '@/lib/constants';
 import type { Dictionary, Locale } from '@/lib/i18n';
 
@@ -30,6 +31,13 @@ export function Footer({ dict, lang }: FooterProps): React.ReactElement {
             </a>
           ))}
         </span>
+        <WhatsappLink
+          message={dict.whatsappMessage}
+          origem="footer"
+          className="underline-offset-2 transition-colors hover:text-offwhite hover:underline"
+        >
+          {dict.footer.whatsapp}
+        </WhatsappLink>
         <Link
           href={`/${lang}/privacidade`}
           className="underline-offset-2 transition-colors hover:text-offwhite hover:underline"

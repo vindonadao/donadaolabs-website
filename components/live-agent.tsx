@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { AgentResult } from '@/components/agent-result';
 import { TrackedCalLink } from '@/components/tracked-cal-link';
 import { AGENT, LINKS } from '@/lib/constants';
+import { parseDiagnostico, type Diagnostico } from '@/lib/diagnostico';
 import { event as gaEvent } from '@/lib/gtag';
 import type { Dictionary, Locale } from '@/lib/i18n';
 
@@ -21,8 +23,9 @@ interface CallPayload {
 }
 
 interface CallResult {
-  diagnostic?: string;
-  source?: string;
+  diagnostico?: unknown;
+  /** `true` quando o servidor caiu no diagnóstico genérico (o grátis não foi gasto). */
+  fallback?: boolean;
 }
 
 interface CallError extends Error {
@@ -74,6 +77,28 @@ function saveState(s: AgentState): void {
   }
 }
 
+// O resultado fica guardado no navegador: o cartão de Ops leva o visitante pra
+// outra página, e ele só tem um diagnóstico grátis. Sem isso, ao voltar o
+// cartão teria sumido e ele não poderia rodar de novo.
+const RESULT_KEY = 'dl_agent_result';
+
+function loadResult(): Diagnostico | null {
+  try {
+    const raw = localStorage.getItem(RESULT_KEY);
+    return raw ? parseDiagnostico(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveResult(d: Diagnostico): void {
+  try {
+    localStorage.setItem(RESULT_KEY, JSON.stringify(d));
+  } catch {
+    /* localStorage unavailable */
+  }
+}
+
 async function callAgent(payload: CallPayload): Promise<CallResult> {
   const res = await fetch(AGENT.apiEndpoint, {
     method: 'POST',
@@ -110,42 +135,11 @@ async function registerEmail(payload: { email: string; clientId: string }): Prom
   }
 }
 
-function AgentOutput({ raw }: { raw: string }): React.ReactElement {
-  const lines = raw
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean);
-  const rows = lines.map((l) => {
-    const m = l.match(/^([A-ZÀ-Ú\s]+):\s*(.+)$/);
-    return m ? { k: m[1].trim(), v: m[2].trim() } : { k: null, v: l };
-  });
-  return (
-    <div className="flex flex-col gap-2">
-      {rows.map((r, i) => (
-        <div
-          key={i}
-          className="grid grid-cols-1 gap-1 sm:grid-cols-[110px_minmax(0,1fr)] sm:gap-3"
-        >
-          {r.k ? (
-            <>
-              <div className="pt-0.5 font-mono text-[10px] uppercase tracking-widest text-accent">
-                {r.k}
-              </div>
-              <div className="min-w-0 break-words text-offwhite">{r.v}</div>
-            </>
-          ) : (
-            <div className="break-words text-offwhite/55 sm:col-span-2">{r.v}</div>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function LiveAgent({ dict, lang }: LiveAgentProps): React.ReactElement {
   const t = dict.agent;
   const [input, setInput] = useState('');
-  const [output, setOutput] = useState('');
+  const [result, setResult] = useState<Diagnostico | null>(null);
+  const [errorText, setErrorText] = useState('');
   const [loading, setLoading] = useState(false);
   const [blockMsg, setBlockMsg] = useState('');
   const [blockKind, setBlockKind] = useState<BlockKind>('');
@@ -164,6 +158,7 @@ export function LiveAgent({ dict, lang }: LiveAgentProps): React.ReactElement {
     // existe no SSR. Ler no useState quebraria a hidratação. Roda uma vez.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPersisted(s);
+    setResult(loadResult());
     if (s.email) {
       setEmail(s.email);
       setEmailSuccess(true);
@@ -179,7 +174,8 @@ export function LiveAgent({ dict, lang }: LiveAgentProps): React.ReactElement {
       return;
     }
     setLoading(true);
-    setOutput('');
+    setResult(null);
+    setErrorText('');
     setBlockMsg('');
     setBlockKind('');
     gaEvent('diagnostic_start', { lang });
@@ -190,8 +186,15 @@ export function LiveAgent({ dict, lang }: LiveAgentProps): React.ReactElement {
         clientId: clientId.current,
         lang,
       });
-      setOutput(data.diagnostic ?? '');
+      const d = parseDiagnostico(data.diagnostico);
+      if (!d) throw new Error('invalid-diagnostico');
+      setResult(d);
       gaEvent('agent_run', { lang, has_email: Boolean(persisted.email) });
+      gaEvent('diagnostico_rota', { rota: d.rota, alternativa: d.alternativa, setor: d.setor });
+      // No diagnóstico genérico o servidor não gasta o grátis do navegador:
+      // o visitante pode reescrever e rodar de novo, e nada é guardado.
+      if (data.fallback) return;
+      saveResult(d);
       const next: AgentState = { ...persisted, askedOnce: true };
       setPersisted(next);
       saveState(next);
@@ -211,7 +214,7 @@ export function LiveAgent({ dict, lang }: LiveAgentProps): React.ReactElement {
         setBlockMsg(t.rateLimit.message);
         setBlockKind('rate');
       } else {
-        setOutput(t.errorOffline);
+        setErrorText(t.errorOffline);
       }
     } finally {
       setLoading(false);
@@ -236,6 +239,7 @@ export function LiveAgent({ dict, lang }: LiveAgentProps): React.ReactElement {
   const inputDisabled = persisted.askedOnce && !persisted.email && needEmail;
   // Estado de gate: email pedido, nenhum diagnóstico na tela e nada rodando.
   // Aqui o rótulo vira o label honesto de limite ("diagnóstico grátis usado").
+  const output = result !== null || errorText !== '';
   const gated = needEmail && !output && !loading;
 
   return (
@@ -294,14 +298,18 @@ export function LiveAgent({ dict, lang }: LiveAgentProps): React.ReactElement {
 
       {/* Output panel */}
       {(loading || output) && (
-        <div className="mb-3 min-h-[90px] whitespace-pre-wrap rounded-[8px] border border-white/[0.08] bg-ink p-[14px_16px] font-mono text-[13px] leading-relaxed text-offwhite">
+        <div
+          aria-live="polite"
+          className="mb-3 min-h-[90px] rounded-[8px] border border-white/[0.08] bg-ink p-[14px_16px] font-mono text-[13px] leading-relaxed text-offwhite"
+        >
           {loading && !output && (
             <span className="text-offwhite/55">
               {t.analyzing}
               <span className="dl-dots">…</span>
             </span>
           )}
-          {output && <AgentOutput raw={output} />}
+          {result && <AgentResult d={result} dict={dict} lang={lang} />}
+          {!result && errorText && <span className="text-offwhite/55">{errorText}</span>}
         </div>
       )}
 

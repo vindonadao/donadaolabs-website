@@ -39,7 +39,7 @@ export default async function PrivacyPage({ params }: PrivacyPageProps): Promise
 
   return (
     <>
-      <Nav dict={dict} lang={lang} />
+      <Nav dict={dict} lang={lang} path="/privacidade" />
       <main className="mx-auto w-full max-w-[760px] px-6 pb-24 pt-[140px] md:px-10">
         <h1 className="m-0 font-display text-[clamp(2.25rem,6vw,3.5rem)] font-semibold leading-[1.02] tracking-tightest">
           {t.title}

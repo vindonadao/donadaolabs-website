@@ -11,6 +11,7 @@ export const pt: Dictionary = {
   },
   nav: {
     links: [
+      { label: 'Ops', href: '/ops' },
       { label: 'Abordagem', href: '#abordagem' },
       { label: 'Projetos', href: '#cases' },
       { label: 'Fundador', href: '#founder' },
@@ -141,9 +142,9 @@ export const pt: Dictionary = {
         metric: 'Pedidos, clientes e catálogo num lugar só',
       },
       {
-        kind: 'Landing page · Manutenção veicular',
-        title: 'Site institucional para oficina',
-        desc: 'Landing de apresentação dos serviços, captação de contato e canal direto com o cliente. Site real para um negócio que vive offline.',
+        kind: 'Site + Ops · Manutenção veicular',
+        title: 'Site + Ops de gestão da oficina',
+        desc: 'Site de apresentação dos serviços, com captação de contato e canal direto com o cliente, e o Ops na gestão do dia a dia da oficina.',
         metric: '↑ orçamentos via web',
       },
       {
@@ -165,6 +166,7 @@ export const pt: Dictionary = {
         metric: 'Orçamento direto no WhatsApp',
       },
     ],
+    siteLink: 'ver o site',
   },
   products: {
     eyebrow: '◆ produtos próprios',
@@ -238,7 +240,7 @@ export const pt: Dictionary = {
       },
       {
         q: 'Vocês mantêm o sistema depois?',
-        a: 'Sim. Todo projeto entra em retainer leve pós-deploy: monitoramento, atualizações de segurança, bug fixes. Evolução de produto entra como sprint separado.',
+        a: 'Sim. Manutenção é um ajuste pontual ou uma pequena atualização que você pede. A garantia é de 30 dias depois da entrega, e nesse prazo não tem custo. Depois dele, é cobrada à parte, só quando você pedir. Mensalidade é outra coisa: é pagar para usar o sistema. Alguns sistemas têm, outros não, e a proposta diz qual é o seu caso.',
       },
       {
         q: 'E se eu quiser mexer eu mesmo no código?',
@@ -256,6 +258,7 @@ export const pt: Dictionary = {
     sub: 'Conta o que precisa rodar. Em 30 minutos sai diagnóstico + plano real de implementação.',
     button: 'Agendar diagnóstico',
     orPrefix: 'ou',
+    whatsapp: 'Falar no WhatsApp',
   },
   agent: {
     label: '◆ agente diagnóstico',
@@ -267,8 +270,9 @@ export const pt: Dictionary = {
     btnLoading: 'rodando…',
     analyzing: 'analisando',
     examples: [
+      'tenho uma barbearia com 3 cadeiras e controlo tudo no caderno',
+      'sou síndico e os chamados chegam pelo WhatsApp',
       'tenho um e-commerce no shopify e quero automatizar o pós-venda',
-      'minha equipe perde 10h/semana copiando dado entre planilha e WhatsApp',
       'quero um site de apresentação que capte lead direto pra CRM',
     ],
     exampleAriaTemplate:
@@ -306,6 +310,38 @@ export const pt: Dictionary = {
       'ERRO: agente offline. Tenta de novo em alguns segundos ou agenda direto no cal.com.',
     privacy:
       'Ao usar o agente, você concorda que sua pergunta, IP e email (se fornecido) sejam armazenados para contato e melhoria do serviço. Conforme LGPD.',
+    result: {
+      youSaid: 'você disse',
+      routeNames: {
+        ops: 'Ops',
+        site: 'Site',
+        crm: 'CRM',
+        erp: 'ERP sob medida',
+        kanban: 'Kanban',
+        automacao: 'Automação com IA',
+        sob_medida: 'Projeto sob medida',
+      },
+      alsoFits: 'Também pode fazer sentido:',
+      tableEvery: 'Em todo negócio',
+      tableYours: 'No seu',
+      nucleos: {
+        cadastro: 'Cadastro',
+        pedido: 'Pedido',
+        execucao: 'Execução',
+        dinheiro: 'Dinheiro',
+        retorno: 'Retorno',
+      },
+      ctaOps: 'Ver como fica no seu negócio',
+      ctaSchedule: 'Agendar diagnóstico',
+      ctaWhatsapp: 'Falar no WhatsApp',
+      answerWhatsapp: 'Responder no WhatsApp',
+      cashNote: 'O Ops trabalha ao lado do seu caixa, não no lugar dele.',
+      waOps: 'Oi, Vinicius. Fiz o diagnóstico no site. Meu negócio é {setor} e quero ver o Ops.',
+      waOpsNoSector: 'Oi, Vinicius. Fiz o diagnóstico no site e quero ver o Ops.',
+      waOther:
+        'Oi, Vinicius. Fiz o diagnóstico no site e o resultado foi {rota}. Podemos conversar?',
+      waQuestion: 'Oi, Vinicius. Fiz o diagnóstico no site e ele me perguntou: "{pergunta}"',
+    },
   },
   ship: {
     ariaLabel: 'O que significa ship? Clique para ver a tradução.',
@@ -322,6 +358,206 @@ export const pt: Dictionary = {
     rights: '© 2026 donadão/labs · donadaolabs.com',
     privacy: 'Política de Privacidade',
     games: 'Jogos',
+    whatsapp: 'WhatsApp',
+  },
+  whatsappMessage: 'Oi, Vinicius. Vim pelo site da Donadão Labs e quero conversar sobre um projeto.',
+  opsStrip: {
+    eyebrow: 'Produto',
+    title: 'Donadão Ops',
+    body: 'Pedido, execução, dinheiro e retorno num sistema só. Para oficina, barbearia, comércio de bairro e quem mais toca o dia a dia em planilha.',
+    link: 'Conhecer o Ops',
+  },
+  ops: {
+    meta: {
+      title: 'Donadão Ops',
+      description:
+        'Para quem toca o dia a dia em planilha, caderno e WhatsApp. Pedido, execução, dinheiro e retorno num sistema só, adaptado ao seu negócio.',
+    },
+    hero: {
+      eyebrow: 'Donadão Ops',
+      title: 'O sistema do seu negócio, do jeito que você já trabalha.',
+      sub: 'Para quem toca o dia a dia em planilha, caderno e WhatsApp. O Ops junta tudo num lugar só e responde três perguntas que hoje dependem da sua memória.',
+      ctaWhatsapp: 'Falar no WhatsApp',
+      ctaDemo: 'Ver demo',
+    },
+    questions: [
+      {
+        q: 'O que está em andamento agora?',
+        a: 'Cada pedido com dono, estágio e prazo, numa tela.',
+      },
+      {
+        q: 'Quanto sobrou de verdade neste mês?',
+        a: 'Depois de custo, taxa de maquininha e contas fixas.',
+      },
+      {
+        q: 'Quem eu deveria chamar de volta?',
+        a: 'Retorno vencendo, orçamento parado, fiado em aberto.',
+      },
+    ],
+    selector: {
+      title: 'Qual é o seu negócio?',
+      tableEvery: 'Em todo negócio',
+      hint: 'Não achou o seu? Descreva o negócio no diagnóstico e veja como o Ops fica para você.',
+      hintLink: 'Ir para o diagnóstico',
+      sectors: {
+        oficina: {
+          label: 'Oficina',
+          rows: {
+            cadastro: 'Cliente e placa',
+            pedido: 'Orçamento',
+            execucao: 'OS no pátio',
+            dinheiro: 'Maquininha e fiado',
+            retorno: 'Revisão vencendo',
+          },
+        },
+        barbearia: {
+          label: 'Barbearia e salão',
+          rows: {
+            cadastro: 'Cliente e preferência',
+            pedido: 'Agendamento',
+            execucao: 'Fila da cadeira',
+            dinheiro: 'Comissão por profissional',
+            retorno: 'Cliente sumido há 30 dias',
+          },
+        },
+        comercio: {
+          label: 'Comércio de bairro',
+          rows: {
+            cadastro: 'Cliente e fornecedor',
+            pedido: 'Encomenda',
+            execucao: 'Separação e entrega',
+            dinheiro: 'Fiado e contas a pagar',
+            retorno: 'Encomenda recorrente',
+          },
+        },
+        servico: {
+          label: 'Prestador de serviço',
+          rows: {
+            cadastro: 'Cliente e endereço',
+            pedido: 'Chamado',
+            execucao: 'Ordem de serviço',
+            dinheiro: 'Recebimentos e contas',
+            retorno: 'Manutenção periódica',
+          },
+        },
+      },
+    },
+    beforeAfter: {
+      title: 'Antes e depois.',
+      beforeLabel: 'Antes',
+      afterLabel: 'Depois',
+      before: [
+        'Planilha separada por mês',
+        'Papel anotado no balcão',
+        'Agenda na memória',
+        'Custo que ninguém registra',
+        'Fim de mês sem saber a margem',
+      ],
+      after: [
+        'Um pedido vira execução sem redigitar',
+        'Cliente aprova por link no WhatsApp',
+        'Pagamento soma sozinho, com a taxa da maquininha',
+        'Agenda da semana numa tela',
+        'Lembrete de retorno sai pronto',
+      ],
+    },
+    example: {
+      eyebrow: 'Exemplo',
+      title: 'Como fica numa oficina.',
+      body: 'Pense numa oficina que já tem site e WhatsApp tocando. Falta o depois: orçamento, peça, serviço e pagamento vivem em planilhas por mês e na cabeça do dono. Com o Ops, os clientes e os veículos entram a partir da planilha antiga, e o papel impresso sai igual ao de antes. O cliente da oficina nem percebe a troca.',
+      note: 'Exemplo ilustrativo, sem dados de cliente.',
+    },
+    included: {
+      title: 'O que vem incluso.',
+      items: [
+        'Cadastros de clientes, itens e fornecedores',
+        'Importação da sua planilha atual, com fila de revisão',
+        'Pedido ou orçamento com PDF no seu modelo',
+        'Aprovação do cliente por link, com data e hora',
+        'Quadro de execução por estágio',
+        'Recebimentos por forma de pagamento, com taxas, e controle de fiado',
+        'Contas do mês e lucro líquido',
+        'Relatórios do dono: faturamento, margem, conversão, ticket médio',
+        'Agenda de entrada, entrega e retorno',
+        'Lembretes de retorno com mensagem de WhatsApp pronta',
+        'Dois níveis de acesso: dono vê tudo, atendente não vê custo nem margem',
+        'Instalação, publicação e treinamento com a equipe',
+      ],
+      addonsTitle: 'Adicionais, orçados à parte',
+      addons: [
+        'Envio automático de WhatsApp',
+        'Agendamento online pelo cliente final',
+        'Nota fiscal eletrônica',
+        'Digitação de histórico antigo',
+        'Digitação por IA: você escreve corrido e vira itens do pedido',
+        'Instalação como aplicativo, no celular e no computador',
+      ],
+    },
+    editions: {
+      title: 'Duas edições.',
+      essencial: {
+        name: 'Essencial',
+        body: 'Cadastro, pedido, execução, agenda e retorno.',
+        forWhom: 'Para quem quer sair do papel primeiro.',
+      },
+      completo: {
+        name: 'Completo',
+        body: 'Tudo do Essencial, com financeiro e relatórios do dono.',
+        forWhom: 'Para quem quer saber quanto sobra no mês.',
+        badge: 'mais escolhido',
+      },
+      from: 'A partir de',
+      onRequest: 'Sob consulta',
+      payment:
+        'Entrada mais parcelas mensais no Pix. O sistema entra no ar no prazo combinado, sem esperar a quitação. Sem mensalidade obrigatória: passados os 30 dias de garantia, ajuste e evolução são por hora, só quando você pedir.',
+      anchorRange:
+        'Um sistema assim feito do zero costuma ficar entre {min} e {max}. O Ops parte de uma base pronta e adapta ao seu negócio.',
+      anchorFrom:
+        'Um sistema assim feito do zero costuma partir de {min}. O Ops parte de uma base pronta e adapta ao seu negócio.',
+    },
+    faq: {
+      title: 'Perguntas sobre o Ops.',
+      items: [
+        {
+          q: 'Preciso mudar meu jeito de trabalhar?',
+          a: 'Não. As telas seguem a ordem que você já usa, e o papel impresso sai no seu modelo.',
+        },
+        {
+          q: 'E os dados que eu já tenho na planilha?',
+          a: 'Entram no sistema na instalação. O que vier duplicado ou incompleto cai numa fila para você revisar.',
+        },
+        {
+          q: 'Tem mensalidade?',
+          a: 'Não tem mensalidade obrigatória. Você paga o sistema e ele é seu. A garantia é de 30 dias depois da entrega, e nesse prazo ajuste não tem custo. Depois dele, manutenção e melhorias são por hora, com estimativa aprovada antes.',
+        },
+        {
+          q: 'Substitui meu caixa ou emite cupom fiscal?',
+          a: 'Não. O Ops trabalha ao lado do caixa que você já tem. Ele cuida de pedido, execução, fiado, contas e margem. Nota fiscal eletrônica pode entrar como adicional.',
+        },
+        {
+          q: 'Funciona no celular?',
+          a: 'Funciona no navegador, no celular e no computador. Instalar como aplicativo pode entrar como adicional.',
+        },
+        {
+          q: 'Onde ficam meus dados?',
+          a: 'Em contas no seu nome. Se um dia você quiser sair, leva tudo.',
+        },
+        {
+          q: 'Meu negócio não está na lista. Serve?',
+          a: 'Se você atende, executa e cobra, provavelmente sim. Descreva no diagnóstico ou chame no WhatsApp.',
+        },
+        {
+          q: 'Quanto tempo leva?',
+          a: 'De 5 a 6 semanas, com demonstração a cada etapa.',
+        },
+      ],
+    },
+    cta: {
+      text: 'Me conta como é o seu dia. Em 15 minutos eu mostro como o Ops fica no seu negócio.',
+      whatsapp: 'Falar no WhatsApp',
+      schedule: 'Agendar',
+    },
+    waMessage: 'Oi, Vinicius. Vi o Donadão Ops no site. Meu negócio é {setor} e quero ver como fica.',
   },
   notFound: {
     badge: '404 · Não encontrado',

@@ -8,9 +8,13 @@ import type { Dictionary, Locale } from '@/lib/i18n';
 interface NavProps {
   dict: Dictionary;
   lang: Locale;
+  /** `true` só na home: lá as âncoras (#secao) rolam a página sem navegar. */
+  onHome?: boolean;
+  /** Caminho da página atual sem o idioma (ex.: "/ops"), pra troca de idioma manter a página. */
+  path?: string;
 }
 
-export function Nav({ dict, lang }: NavProps): React.ReactElement {
+export function Nav({ dict, lang, onHome = false, path = '' }: NavProps): React.ReactElement {
   return (
     <nav className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.08] bg-ink/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-6 px-6 py-3.5 md:px-10">
@@ -21,13 +25,15 @@ export function Nav({ dict, lang }: NavProps): React.ReactElement {
               donadão<span className="text-accent">/</span>labs
             </span>
           </Link>
-          <div className="hidden items-center gap-5 md:flex">
+          {/* Sete links só cabem a partir de 1024px; abaixo disso ficam logo, idioma e CTA. */}
+          <div className="hidden items-center gap-5 lg:flex">
             {dict.nav.links.map((link) => (
               <a
                 key={link.href}
-                // Âncoras (#secao) ficam como estão; rotas internas ganham o
-                // prefixo de locale para preservar o idioma ao navegar.
-                href={link.href.startsWith('#') ? link.href : `/${lang}${link.href}`}
+                // Na home, âncoras (#secao) ficam como estão e só rolam a página.
+                // Fora dela apontam pra home (/pt#secao), senão não levam a lugar
+                // nenhum. Rotas internas ganham o prefixo de locale.
+                href={link.href.startsWith('#') && onHome ? link.href : `/${lang}${link.href}`}
                 className="group relative text-[13px] text-offwhite/55 transition-colors hover:text-offwhite"
               >
                 {link.label}
@@ -41,14 +47,14 @@ export function Nav({ dict, lang }: NavProps): React.ReactElement {
         </div>
 
         <div className="flex items-center gap-3 md:gap-4">
-          <div className="hidden items-center gap-2 rounded-full border border-white/[0.08] px-2.5 py-1 font-mono text-[11px] text-offwhite/55 md:flex">
+          <div className="hidden items-center gap-2 whitespace-nowrap rounded-full border border-white/[0.08] px-2.5 py-1 font-mono text-[11px] text-offwhite/55 xl:flex">
             <span
               className="h-1.5 w-1.5 animate-dl-pulse rounded-full bg-accent"
               style={{ boxShadow: '0 0 8px #00F57A' }}
             />
             {dict.nav.statusPill}
           </div>
-          <LanguageSwitch lang={lang} label={dict.nav.langSwitchLabel} />
+          <LanguageSwitch lang={lang} label={dict.nav.langSwitchLabel} path={path} />
           <TrackedCalLink
             href={LINKS.cal}
             location="nav"

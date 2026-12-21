@@ -9,6 +9,21 @@ and this project uses revision-based versioning (`rev-X.Y`).
 
 ---
 
+## [rev-2.24.0] — 2026-12-21
+
+### Changed
+
+- **Aviso do agente sai do Telegram e vai por email** para `contato@donadaolabs.com`, via Resend (pedido do Vinicius). Vale pra diagnóstico e pra lead capturado. Antes o email era só pra lead, pra não encher a caixa; agora cada diagnóstico vira um email, até o teto diário de 100.
+- Assunto do email: `Novo diagnóstico · <rota> · <setor>` ou `Novo lead capturado · <email>`. Quando o visitante deixou email, ele vai no Reply-To.
+- Envio com limite de 6 segundos. Falha de email vai pro log e não derruba o agente.
+- `NOTIFICATION_EMAIL` na Vercel (Production) passa a ser `contato@donadaolabs.com`; o padrão do código também.
+
+### Removed
+
+- `notifyTelegram` e as variáveis `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID` do código e do `.env.example`. Na Vercel as duas seguem cadastradas, sem uso.
+
+---
+
 ## [rev-2.23.1] — 2026-12-20
 
 O agente não pode falhar: é a alma do site (Vinicius, 20/12/2026).

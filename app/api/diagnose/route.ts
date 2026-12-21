@@ -10,16 +10,15 @@
  *   - Chama Anthropic Claude Haiku 4.5 com saída estruturada (JSON schema)
  *   - Confere o JSON no servidor; se não servir, devolve o diagnóstico
  *     genérico (rota "sob_medida") em vez de quebrar a tela
- *   - Notifica o founder por Telegram (e WhatsApp via Z-API, se configurado)
+ *   - Notifica o founder por email (e WhatsApp via Z-API, se configurado)
  *
  * VARS DE AMBIENTE (ver .env.example):
  *   ANTHROPIC_API_KEY      chave do console.anthropic.com
  *   UPSTASH_REDIS_URL      REST URL do banco upstash.com
  *   UPSTASH_REDIS_TOKEN    REST token do mesmo banco
- *   TELEGRAM_BOT_TOKEN     token do bot criado no @BotFather
- *   TELEGRAM_CHAT_ID       seu chat ID (descobre via @userinfobot)
- *   RESEND_API_KEY         chave do resend.com (só pra notificar leads por email)
- *   NOTIFICATION_EMAIL     destinatário dos emails de lead (default: donadaolabs@gmail.com)
+ *   RESEND_API_KEY         chave do resend.com (diagnósticos e leads chegam por email)
+ *   NOTIFICATION_EMAIL     destinatário dos avisos (default: contato@donadaolabs.com)
+ *   NOTIFICATION_FROM      remetente dos avisos, num domínio verificado no Resend
  *   ZAPI_INSTANCE_ID       ID da instância z-api.io        (opcional)
  *   ZAPI_TOKEN             token da instância z-api.io     (opcional)
  *   ZAPI_CLIENT_TOKEN      account token do z-api          (opcional)
@@ -123,16 +122,8 @@ async function handle(req: NextRequest, body: DiagnoseBody): Promise<Response> {
       `IP: ${ip}\n` +
       `UA: ${ua.slice(0, 60)}\n` +
       `(visitante já tinha rodado um diagnóstico)`;
-    // Lead capturado dispara DOIS canais em paralelo:
-    //   1. Telegram → push instantâneo no celular do founder
-    //   2. Email pra donadaolabs@gmail.com → Reply-To do visitante,
-    //      pra o founder responder no Gmail e a resposta ir pro lead
-    await Promise.allSettled([
-      notify(leadMessage),
-      notifyEmail(leadMessage, email!).catch((e) =>
-        console.error('[email]', (e as Error).message),
-      ),
-    ]);
+    // Reply-To é o email do visitante: responder o aviso já responde o lead.
+    await notify(`Novo lead capturado · ${email}`, leadMessage, email!);
     return json({ ok: true }, 200);
   }
 
@@ -254,6 +245,7 @@ async function handle(req: NextRequest, body: DiagnoseBody): Promise<Response> {
   // Awaited (não fire-and-forget) — em Vercel serverless o processo morre
   // assim que a resposta sai, descartando promises pendentes.
   await notify(
+    `Novo diagnóstico · ${diagnostico.rota}${diagnostico.setor ? ` · ${diagnostico.setor}` : ''}${providerDown ? ' · PROVEDOR DE IA FORA' : ''}`,
     `🔥 NOVO DIAGNÓSTICO\n` +
       `cid: ${clientId.slice(0, 8)}\n` +
       `email: ${effectiveEmail ?? '(não fornecido — gate ativa na 2ª pergunta)'}\n` +
@@ -265,6 +257,7 @@ async function handle(req: NextRequest, body: DiagnoseBody): Promise<Response> {
       `${diagnostico.aviso_caixa ? ' · pediu frente de caixa' : ''}\n\n` +
       `PERGUNTA:\n${question.slice(0, 400)}\n\n` +
       `RESPOSTA:\n${diagnostico.diagnostico.slice(0, 700)}`,
+    effectiveEmail ?? undefined,
   );
 
   return json(
@@ -356,30 +349,29 @@ async function callAnthropic(question: string, lang: DiagnoseLang): Promise<unkn
 
 // Fan-out: dispara pra todos os canais configurados em paralelo.
 // Cada canal individual checa suas próprias env vars e skipa se não houver.
+// Desde 20/12/2026 o aviso principal é email (antes era Telegram).
 //
 // Awaited (não fire-and-forget): em Vercel/serverless, qualquer trabalho
-// pendente depois do `return` é descartado quando a função termina. Isso
-// fazia o Telegram nunca chegar em produção. Adicionar ~500ms na resposta
-// é trade-off aceitável pra garantir que cada lead/diagnóstico notifique.
-async function notify(text: string): Promise<void> {
+// pendente depois do `return` é descartado quando a função termina.
+// Adicionar ~500ms na resposta é trade-off aceitável pra garantir que cada
+// lead/diagnóstico notifique. Falha de canal vai pro log e nunca derruba o agente.
+async function notify(subject: string, text: string, replyTo?: string): Promise<void> {
   await Promise.allSettled([
-    notifyTelegram(text).catch((e) => console.error('[telegram]', (e as Error).message)),
+    notifyEmail(subject, text, replyTo).catch((e) => console.error('[email]', (e as Error).message)),
     notifyWhatsApp(text).catch((e) => console.error('[whatsapp]', (e as Error).message)),
   ]);
 }
 
-// Email notification via Resend (resend.com). Reply-To é setado pro email do
-// visitante — assim ao apertar "Reply" no Gmail, a resposta vai direto pra
-// ele. Usado apenas no fluxo de captura de lead (register-email), não nos
-// diagnósticos (pra não inundar a caixa).
-async function notifyEmail(text: string, visitorEmail: string): Promise<void> {
+// Email via Resend (resend.com). Quando o visitante deixou email, ele vai no
+// Reply-To: apertar "Responder" manda a resposta direto pra ele.
+async function notifyEmail(subject: string, text: string, replyTo?: string): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY;
   if (isPlaceholder(apiKey)) {
     return; // canal não configurado — segue em frente em silêncio
   }
 
-  const to = process.env.NOTIFICATION_EMAIL ?? 'donadaolabs@gmail.com';
-  const from = process.env.NOTIFICATION_FROM ?? 'Donadão Labs Agent <onboarding@resend.dev>';
+  const to = process.env.NOTIFICATION_EMAIL || 'contato@donadaolabs.com';
+  const from = process.env.NOTIFICATION_FROM || 'Donadão Labs <contato@donadaolabs.com>';
 
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -390,40 +382,16 @@ async function notifyEmail(text: string, visitorEmail: string): Promise<void> {
     body: JSON.stringify({
       from,
       to: [to],
-      reply_to: visitorEmail,
-      subject: `📩 Novo lead capturado · ${visitorEmail}`,
+      ...(replyTo ? { reply_to: replyTo } : {}),
+      subject,
       text,
     }),
+    signal: AbortSignal.timeout(6000),
   });
 
   if (!r.ok) {
     const t = await r.text();
     throw new Error(`resend ${r.status}: ${t.slice(0, 200)}`);
-  }
-}
-
-async function notifyTelegram(text: string): Promise<void> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-
-  if (isPlaceholder(token) || isPlaceholder(chatId)) {
-    return; // canal não configurado — segue em frente em silêncio
-  }
-
-  const url = `https://api.telegram.org/bot${token}/sendMessage`;
-  const r = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      chat_id: chatId,
-      text,
-      disable_web_page_preview: true,
-    }),
-  });
-
-  if (!r.ok) {
-    const t = await r.text();
-    throw new Error(`telegram ${r.status}: ${t.slice(0, 200)}`);
   }
 }
 

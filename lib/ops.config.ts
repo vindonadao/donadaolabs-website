@@ -2,9 +2,11 @@
  * Donadão Ops — números e chaves do produto. Tudo que é valor fica aqui, fora
  * do JSX e fora dos textos traduzidos.
  *
- * PREÇOS: `null` = ainda não definido → a página mostra "Sob consulta".
- * Quem define é o Vinicius, antes de publicar. Dois mercados, dois valores:
- * PT usa real, EN usa euro, e o euro é preço próprio, nunca conversão do real.
+ * PREÇOS: `null` → a página mostra "Sob consulta".
+ * DECISÃO DO VINICIUS (22/12/2026): o Ops não tem preço publicado, porque o
+ * valor depende do tipo de cliente. Manter `null`. Se um dia entrar preço:
+ * dois mercados, dois valores. PT usa real, EN usa euro, e o euro é preço
+ * próprio, nunca conversão do real.
  */
 
 import type { Base } from '@/lib/diagnostico';
@@ -32,7 +34,12 @@ export const OPS_ANCHOR: Record<OpsCurrency, { min: number; max: number | null }
   eur: { min: 9900, max: null },
 };
 
-/** Instância de demonstração. Vazio = o botão "Ver demo" não aparece. */
+/**
+ * Instância de demonstração. Vazio = o botão "Ver demo" não aparece.
+ * DECISÃO DO VINICIUS (22/12/2026): não existe demo pública, para ninguém
+ * copiar o produto por ela. A demonstração é gerada por cliente, depois da
+ * conversa. Manter esta variável vazia.
+ */
 export const OPS_DEMO_URL = (process.env.NEXT_PUBLIC_OPS_DEMO_URL ?? '').trim();
 
 /** Ordem das quatro opções fixas do seletor. A primeira é a que abre por padrão. */

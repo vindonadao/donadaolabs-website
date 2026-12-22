@@ -66,7 +66,9 @@ export const METRICS: readonly Metric[] = [
  * rodando; a vitrine é escolha de posicionamento. Por isso o Gabriel Nabi
  * conta aqui mas NÃO tem case (o cliente assumiu o site, quebrou partes dele
  * e tirou a assinatura da Donadão Labs — rev-2.20.1), e Evogest, Prazer
- * Ardente e Cali Garage Ops contam sem virar case nem logo.
+ * Ardente contam sem virar case nem logo. O Cali Garage Ops não tem card
+ * próprio: aparece no card da Cali Garage como "Site + Ops" (autorizado pelo
+ * Vinicius em 22/12/2026, sem mostrar nada interno do cliente).
  * O próprio donadaolabs.com NÃO se conta.
  * Ao ligar/desligar algo do ar, ajuste este número e a bio do founder juntos
  * (a bio vive em lib/i18n/pt.ts e en.ts, não aqui).
@@ -272,12 +274,13 @@ export const CASES: readonly Case[] = [
   {
     num: '03',
     client: 'Cali Garage',
-    kind: 'Landing page · Manutenção veicular',
-    meta: 'Landing page · Manutenção veicular',
-    title: 'Site institucional para oficina',
-    desc: 'Landing de apresentação dos serviços, captação de contato e canal direto com o cliente. Site real para um negócio que vive offline.',
+    kind: 'Site + Ops · Manutenção veicular',
+    meta: 'Site + Ops · Manutenção veicular',
+    title: 'Site + Ops de gestão da oficina',
+    desc: 'Site de apresentação dos serviços, com captação de contato e canal direto com o cliente, e o Ops na gestão do dia a dia da oficina.',
     metric: '↑ orçamentos via web',
     href: 'https://caligarage.com.br',
+    opsSetor: 'oficina',
     stack: ['Next.js', 'TypeScript', 'Tailwind', 'Vercel'],
     logo: {
       image: '/clients/cali-garage.png',

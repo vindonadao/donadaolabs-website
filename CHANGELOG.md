@@ -9,6 +9,19 @@ and this project uses revision-based versioning (`rev-X.Y`).
 
 ---
 
+## [rev-2.24.2] — 2026-12-22
+
+### Changed
+
+- **Card da Cali Garage vira "Site + Ops"** (PT e EN), autorizado pelo Vinicius: o card não mostra nada interno do cliente. O clique principal leva pra página do Ops já no setor oficina; "ver o site" segue levando pra caligarage.com.br. Depoimento, métricas e valor pago continuam fora do site.
+
+### Decisões registradas no código (`lib/ops.config.ts`)
+
+- **Ops sem preço publicado.** O valor depende do tipo de cliente, então os cartões seguem com "Sob consulta" de forma definitiva.
+- **Sem demo pública do Ops.** O botão "Ver demo" segue oculto, pra ninguém copiar o produto pela demo. A demonstração é gerada por cliente, depois da conversa.
+
+---
+
 ## [rev-2.24.1] — 2026-12-22
 
 ### Fixed

@@ -142,9 +142,9 @@ export const pt: Dictionary = {
         metric: 'Pedidos, clientes e catálogo num lugar só',
       },
       {
-        kind: 'Landing page · Manutenção veicular',
-        title: 'Site institucional para oficina',
-        desc: 'Landing de apresentação dos serviços, captação de contato e canal direto com o cliente. Site real para um negócio que vive offline.',
+        kind: 'Site + Ops · Manutenção veicular',
+        title: 'Site + Ops de gestão da oficina',
+        desc: 'Site de apresentação dos serviços, com captação de contato e canal direto com o cliente, e o Ops na gestão do dia a dia da oficina.',
         metric: '↑ orçamentos via web',
       },
       {

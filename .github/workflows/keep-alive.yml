@@ -1,0 +1,83 @@
+# ============================================================
+# Donadão Labs · keep-alive do Upstash (banco de limites do agente)
+# ------------------------------------------------------------
+# O plano Free do Upstash APAGA o banco depois de 14 dias sem uso.
+# Foi o que aconteceu com o banco antigo (donadaolabs-prod): sumiu, e
+# em 20/12/2026 o agente do site respondia 500 em produção. Hoje o
+# agente não cai mais por isso (cai pros limites em memória), mas sem
+# o banco o teto diário e o "1 grátis por navegador" zeram a cada
+# cold start.
+#
+# Este job grava uma chave no banco e lê de volta. Escrita real, com
+# conferência do corpo da resposta: se não gravar, o job fica VERMELHO
+# e o GitHub avisa por email.
+#
+# CADÊNCIA: semanal (decisão do Vinicius, 22/12/2026). A janela do
+# Upstash é de 14 dias, então uma execução perdida ainda deixa a
+# seguinte dentro do prazo, mas sem folga. Se um job falhar, redisparar
+# à mão no mesmo dia (Actions -> keep-upstash-alive -> Run workflow).
+#
+# Por que GitHub Actions e não cron da Vercel: independe de deploy e de
+# o site ter tráfego, e o job vermelho avisa sozinho.
+#
+# REPO PÚBLICO: o GitHub desliga workflow agendado depois de 60 dias sem
+# commit (disabled_inactivity), calado. O primeiro passo religa o
+# agendamento a cada execução.
+#
+# SETUP (uma vez): Settings -> Secrets and variables -> Actions
+#   UPSTASH_REDIS_URL    ->  REST URL do banco (https://...upstash.io)
+#   UPSTASH_REDIS_TOKEN  ->  REST token normal (NÃO o Read-Only)
+# ============================================================
+
+name: keep-upstash-alive
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"   # toda segunda, 09:00 UTC
+  workflow_dispatch: {}
+
+permissions:
+  actions: write
+
+concurrency:
+  group: keep-alive-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Religa o agendamento (repo público, regra dos 60 dias)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keep-alive.yml/enable" \
+            && echo "agendamento religado" \
+            || echo "aviso: não consegui religar o agendamento (segue o ping)"
+
+      - name: Ping Upstash (grava e lê de volta)
+        env:
+          UPSTASH_REDIS_URL: ${{ secrets.UPSTASH_REDIS_URL }}
+          UPSTASH_REDIS_TOKEN: ${{ secrets.UPSTASH_REDIS_TOKEN }}
+        run: |
+          set -u
+          if [ -z "$UPSTASH_REDIS_URL" ] || [ -z "$UPSTASH_REDIS_TOKEN" ]; then
+            echo "ERRO: secrets UPSTASH_REDIS_URL / UPSTASH_REDIS_TOKEN ausentes"
+            exit 1
+          fi
+          agora="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          for tentativa in 1 2 3 4; do
+            escrita="$(curl -sS -m 15 "$UPSTASH_REDIS_URL/set/dl:keepalive/$agora" \
+              -H "Authorization: Bearer $UPSTASH_REDIS_TOKEN" || true)"
+            leitura="$(curl -sS -m 15 "$UPSTASH_REDIS_URL/get/dl:keepalive" \
+              -H "Authorization: Bearer $UPSTASH_REDIS_TOKEN" || true)"
+            echo "tentativa $tentativa · escrita: $escrita · leitura: $leitura"
+            if echo "$escrita" | grep -q '"result":"OK"' && echo "$leitura" | grep -q "$agora"; then
+              echo "ok: banco gravou e devolveu $agora"
+              exit 0
+            fi
+            sleep $((tentativa * 20))
+          done
+          echo "ERRO: o Upstash não gravou. Conferir se o banco existe e se o token é o de leitura e escrita."
+          exit 1

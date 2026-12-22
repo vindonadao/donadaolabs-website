@@ -9,6 +9,18 @@ and this project uses revision-based versioning (`rev-X.Y`).
 
 ---
 
+## [rev-2.24.1] — 2026-12-22
+
+### Fixed
+
+- **Banco de limites do agente recriado no Upstash.** O antigo (`donadaolabs-prod`, São Paulo) foi apagado pelo próprio Upstash: o plano Free apaga depois de 14 dias sem uso. Novo banco `donadaolabs-agente` na Virgínia (us-east-1), ao lado da função do agente (iad1). `UPSTASH_REDIS_URL` e `UPSTASH_REDIS_TOKEN` trocadas na Vercel nos três ambientes, redeploy feito e validado no ar: contadores gravados e segunda pergunta barrada com 429.
+
+### Added
+
+- **Keep-alive semanal do Upstash** em `.github/workflows/keep-alive.yml` (toda segunda, 09:00 UTC; cadência pedida pelo Vinicius). Grava `dl:keepalive` e lê de volta; se não gravar, o job fica vermelho. Como o repositório é público, o primeiro passo religa o agendamento, que o GitHub desliga depois de 60 dias sem commit. Secrets do repositório: `UPSTASH_REDIS_URL` e `UPSTASH_REDIS_TOKEN`.
+
+---
+
 ## [rev-2.24.0] — 2026-12-21
 
 ### Changed

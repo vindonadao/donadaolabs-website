@@ -452,6 +452,8 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  { date: '2026-12-20', tag: 'agent',   rev: 'rev-2.23.1', text: 'Site · o agente de diagnóstico segue respondendo quando um serviço de fora falha.' },
+  { date: '2026-12-20', tag: 'shipped', rev: 'rev-2.23.0', text: 'Site · página do Donadão Ops no ar, com o agente indicando o caminho pra cada negócio.' },
   { date: '2026-11-28', tag: 'shipped', rev: 'rev-0.69', text: 'Starck · terceira leva de artes novas nas galerias das marcas.' },
   { date: '2026-11-10', tag: 'shipped', rev: 'rev-0.68', text: 'Starck · artes novas no catálogo das marcas representadas.' },
   { date: '2026-11-10', tag: 'infra',   rev: 'rev-4.5',  text: 'OPS · o painel interno responde ao clique na hora.' },

@@ -211,6 +211,8 @@ export const pt: Dictionary = {
       hotfix: 'hotfix',
     },
     entries: [
+      { text: 'Site · o agente de diagnóstico segue respondendo quando um serviço de fora falha.' },
+      { text: 'Site · página do Donadão Ops no ar, com o agente indicando o caminho pra cada negócio.' },
       { text: 'Starck · terceira leva de artes novas nas galerias das marcas.' },
       { text: 'Starck · artes novas no catálogo das marcas representadas.' },
       { text: 'OPS · o painel interno responde ao clique na hora.' },

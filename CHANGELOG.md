@@ -15,6 +15,13 @@ and this project uses revision-based versioning (`rev-X.Y`).
 
 - **Card da Cali Garage vira "Site + Ops"** (PT e EN), autorizado pelo Vinicius: o card não mostra nada interno do cliente. O clique principal leva pra página do Ops já no setor oficina; "ver o site" segue levando pra caligarage.com.br. Depoimento, métricas e valor pago continuam fora do site.
 
+- **Agente responde no idioma da página, não no da mensagem** (pedido do Vinicius). Antes, quem escrevia em português na página em inglês recebia um cartão misturado: rótulos em inglês, texto do agente em português. Agora diagnóstico, setor, módulos e pergunta saem sempre no idioma da página; só os sinais, que são citações do visitante, ficam como ele escreveu. Testado em 12 combinações de página e mensagem, 12 certas.
+- **Changelog público da home** ganha duas linhas: página do Donadão Ops no ar (rev-2.23.0) e agente que segue respondendo quando um serviço de fora falha (rev-2.23.1).
+
+### Removed
+
+- `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID` saem da Vercel. Estavam sem uso desde a rev-2.24.0.
+
 ### Decisões registradas no código (`lib/ops.config.ts`)
 
 - **Ops sem preço publicado.** O valor depende do tipo de cliente, então os cartões seguem com "Sob consulta" de forma definitiva.

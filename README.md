@@ -60,7 +60,7 @@ lib/
   constants.ts             ← TODA copy, números, links e textos do agent
 
 public/
-  founder.jpg              ← foto editorial
+  founder-3.jpg              ← foto editorial
   brand/                   ← logo mark + favicon (SVG, gradient verde)
   clients/                 ← logos dos 4 clientes
 ```

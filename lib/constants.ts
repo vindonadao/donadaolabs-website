@@ -525,7 +525,7 @@ export const FOUNDER = {
   role: 'Computer Scientist · Founder',
   bio1: 'Cientista da computação com background em automação industrial crítica. Construo software e AI agents que resolvem o problema certo, o de gerar receita.',
   bio2: 'Donadão Labs é a operação que rodo: dezesseis produtos no ar, três em construção e foco atual em AI agents para negócios que já faturam, mas ainda operam no WhatsApp.',
-  photo: '/founder.jpg',
+  photo: '/founder-3.jpg',
 } as const;
 
 export const MANIFESTO = {

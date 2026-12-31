@@ -9,6 +9,14 @@ and this project uses revision-based versioning (`rev-X.Y`).
 
 ---
 
+## [rev-2.24.4] — 2026-12-31
+
+### Changed
+
+- **Foto nova do fundador** na seção "Pessoa por trás do código" (polo azul, fundo de madeira), enviada pelo Vinicius. Só redimensionada para 1086×1448, a mesma proporção da anterior, sem retoque. O arquivo passa a se chamar `public/founder-3.jpg`: nome novo para a foto antiga não ficar presa no cache do otimizador de imagens. A anterior segue arquivada em `public/_founder-revisions/founder-rev2.jpg`.
+
+---
+
 ## [rev-2.24.3] — 2026-12-31
 
 ### Changed

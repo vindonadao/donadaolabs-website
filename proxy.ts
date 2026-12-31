@@ -50,7 +50,7 @@ export function proxy(request: NextRequest): NextResponse | undefined {
     pathname.startsWith('/clients') ||
     pathname === '/sitemap.xml' ||
     pathname === '/robots.txt' ||
-    pathname === '/founder.jpg' ||
+    pathname === '/founder-3.jpg' ||
     PUBLIC_FILE.test(pathname)
   ) {
     return undefined;

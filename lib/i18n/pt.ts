@@ -142,10 +142,16 @@ export const pt: Dictionary = {
         metric: 'Pedidos, clientes e catálogo num lugar só',
       },
       {
-        kind: 'Site + Ops · Manutenção veicular',
-        title: 'Site + Ops de gestão da oficina',
-        desc: 'Site de apresentação dos serviços, com captação de contato e canal direto com o cliente, e o Ops na gestão do dia a dia da oficina.',
+        kind: 'Landing page · Manutenção veicular',
+        title: 'Site institucional para oficina',
+        desc: 'Landing de apresentação dos serviços, captação de contato e canal direto com o cliente. Site real para um negócio que vive offline.',
         metric: '↑ orçamentos via web',
+      },
+      {
+        kind: 'Sistema interno · Oficina',
+        title: 'Ops de gestão da oficina',
+        desc: 'Sistema interno do cliente, sem demo pública. O Donadão Ops na gestão do dia a dia da oficina, com as ordens de serviço, os clientes e os veículos no mesmo lugar.',
+        metric: 'Ordens de serviço, clientes e veículos num lugar só',
       },
       {
         kind: 'Blog editorial · Vegano',
@@ -166,7 +172,7 @@ export const pt: Dictionary = {
         metric: 'Orçamento direto no WhatsApp',
       },
     ],
-    siteLink: 'ver o site',
+    opsLink: 'Ver como o Ops funciona',
   },
   products: {
     eyebrow: '◆ produtos próprios',

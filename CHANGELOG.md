@@ -9,6 +9,16 @@ and this project uses revision-based versioning (`rev-X.Y`).
 
 ---
 
+## [rev-2.24.3] — 2026-12-31
+
+### Changed
+
+- **Cali Garage vira dois cards, no molde da Diskat** (pedido do Vinicius): o card "Cali Garage" volta a ser só o site e o clique abre caligarage.com.br; entra o card "Cali Garage Ops", interno, que abre a página do Donadão Ops no setor oficina. Como o cliente não tem arte própria pro sistema, o card usa o logo do site com um selo "ops" ao lado, desenhado pela nossa vitrine. Antes era um card só ("Site + Ops") em que o clique levava pro Ops e o site ficava num link pequeno e apagado, fácil de não ver.
+- **Card do Diskat Ops passa a abrir a página do Donadão Ops** no setor comércio. Não é demo nem tela do cliente: é a página que mostra como o Ops funciona num negócio daquele tipo. Os dois cards de Ops ganham a chamada "Ver como o Ops funciona".
+- Cases renumerados de 01 a 07. A contagem de produtos no ar não muda (o Cali Garage Ops já estava nela).
+
+---
+
 ## [rev-2.24.2] — 2026-12-22
 
 ### Changed

@@ -66,9 +66,10 @@ export const METRICS: readonly Metric[] = [
  * rodando; a vitrine é escolha de posicionamento. Por isso o Gabriel Nabi
  * conta aqui mas NÃO tem case (o cliente assumiu o site, quebrou partes dele
  * e tirou a assinatura da Donadão Labs — rev-2.20.1), e Evogest, Prazer
- * Ardente contam sem virar case nem logo. O Cali Garage Ops não tem card
- * próprio: aparece no card da Cali Garage como "Site + Ops" (autorizado pelo
- * Vinicius em 22/12/2026, sem mostrar nada interno do cliente).
+ * Ardente contam sem virar case nem logo. O Cali Garage Ops tem card
+ * próprio desde 31/12/2026, no mesmo molde do Diskat Ops (pedido do Vinicius):
+ * interno, sem mostrar nada do cliente, e o clique abre a página do Donadão
+ * Ops no setor oficina.
  * O próprio donadaolabs.com NÃO se conta.
  * Ao ligar/desligar algo do ar, ajuste este número e a bio do founder juntos
  * (a bio vive em lib/i18n/pt.ts e en.ts, não aqui).
@@ -222,13 +223,21 @@ export interface Case {
   /** Quando `true`, renderiza com selo "◆ interno" (roxo) e sem affordance de clique */
   internal?: boolean;
   /**
-   * Quando presente, o link principal do card vai pra página do Ops já nesse
-   * setor (`/[lang]/ops?setor=...`) e o `href` vira link secundário ("ver o site").
+   * Para card de Ops (interno, sem link público do sistema do cliente): quando
+   * presente, o clique no card abre a página do Donadão Ops já nesse setor
+   * (`/[lang]/ops?setor=...`), que mostra como o produto funciona num negócio
+   * daquele tipo. Não é demo nem tela do cliente.
    */
   opsSetor?: 'oficina' | 'barbearia' | 'comercio' | 'servico';
   stack: readonly string[];
   logo: {
     image: string | null;
+    /**
+     * Selo escrito ao lado do logo (ex.: "ops"). Serve pra diferenciar, na
+     * nossa vitrine, o sistema interno de um cliente que não tem arte própria
+     * pra ele: usa o logo do cliente e acrescenta o selo. Não é marca do cliente.
+     */
+    tag?: string;
     shape: CaseShape;
     display: string;
     style: CaseStyle;
@@ -263,6 +272,7 @@ export const CASES: readonly Case[] = [
     metric: 'Pedidos, clientes e catálogo num lugar só',
     href: null,
     internal: true,
+    opsSetor: 'comercio',
     stack: ['React', 'Supabase', 'Vercel'],
     logo: {
       image: '/clients/diskat-ops.png',
@@ -274,23 +284,42 @@ export const CASES: readonly Case[] = [
   {
     num: '03',
     client: 'Cali Garage',
-    kind: 'Site + Ops · Manutenção veicular',
-    meta: 'Site + Ops · Manutenção veicular',
-    title: 'Site + Ops de gestão da oficina',
-    desc: 'Site de apresentação dos serviços, com captação de contato e canal direto com o cliente, e o Ops na gestão do dia a dia da oficina.',
+    kind: 'Landing page · Manutenção veicular',
+    meta: 'Landing page · Manutenção veicular',
+    title: 'Site institucional para oficina',
+    desc: 'Landing de apresentação dos serviços, captação de contato e canal direto com o cliente. Site real para um negócio que vive offline.',
     metric: '↑ orçamentos via web',
     href: 'https://caligarage.com.br',
-    opsSetor: 'oficina',
     stack: ['Next.js', 'TypeScript', 'Tailwind', 'Vercel'],
     logo: {
       image: '/clients/cali-garage.png',
       shape: 'hex',
-      display: 'CALI GARAGE',
+      display: 'CALI GARAGE',
       style: 'sans-condensed',
     },
   },
   {
     num: '04',
+    client: 'Cali Garage Ops',
+    kind: 'Sistema interno · Oficina',
+    meta: 'Sistema interno · Oficina',
+    title: 'Ops de gestão da oficina',
+    desc: 'Sistema interno do cliente, sem demo pública. O Donadão Ops na gestão do dia a dia da oficina, com as ordens de serviço, os clientes e os veículos no mesmo lugar.',
+    metric: 'Ordens de serviço, clientes e veículos num lugar só',
+    href: null,
+    internal: true,
+    opsSetor: 'oficina',
+    stack: ['Next.js', 'Supabase', 'Tailwind', 'Vercel'],
+    logo: {
+      image: '/clients/cali-garage.png',
+      tag: 'ops',
+      shape: 'grid',
+      display: 'cali garage/ops',
+      style: 'mono',
+    },
+  },
+  {
+    num: '05',
     client: 'A Vegana',
     kind: 'Blog editorial · Vegano',
     meta: 'Blog editorial · Vegano',
@@ -307,7 +336,7 @@ export const CASES: readonly Case[] = [
     },
   },
   {
-    num: '05',
+    num: '06',
     client: 'Quituteria da Fafá',
     kind: 'E-commerce · Checkout WhatsApp',
     meta: 'E-commerce · Checkout WhatsApp',
@@ -324,7 +353,7 @@ export const CASES: readonly Case[] = [
     },
   },
   {
-    num: '06',
+    num: '07',
     client: 'Starck Representações',
     kind: 'Catálogo B2B · Representação comercial',
     meta: 'Catálogo B2B · Representação comercial',

@@ -91,7 +91,7 @@ export interface Dictionary {
       metric: string;
     }[];
     /** Rótulo do link secundário de um card que aponta pra página do Ops. */
-    siteLink: string;
+    opsLink: string;
   };
   products: {
     eyebrow: string;

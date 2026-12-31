@@ -19,15 +19,28 @@ interface CasesProps {
 
 function CaseLogoLockup({ c }: { c: Case }): React.ReactElement {
   if (c.logo.image) {
-    return (
+    const image = (
       <Image
         src={c.logo.image}
         alt={c.client}
         width={720}
         height={216}
         sizes="(min-width: 768px) 280px, 240px"
-        className="max-h-16 w-auto max-w-[85%] object-contain"
+        className={`w-auto object-contain ${c.logo.tag ? 'max-h-14 max-w-[62%]' : 'max-h-16 max-w-[85%]'}`}
       />
+    );
+    if (!c.logo.tag) return image;
+    // O alt da imagem já diz o nome completo (ex.: "Cali Garage Ops").
+    return (
+      <div className="flex w-full items-center justify-center gap-3">
+        {image}
+        <span
+          aria-hidden="true"
+          className="rounded-[6px] border border-purple/50 px-2 py-1 font-mono text-[15px] font-medium leading-none tracking-[-0.02em] text-purple"
+        >
+          {c.logo.tag}
+        </span>
+      </div>
     );
   }
   return (
@@ -133,32 +146,18 @@ function CaseCard({
   labels: Dictionary['cases'];
   lang: Locale;
 }): React.ReactElement {
-  // Card com dois destinos: o principal é a página do Ops, o secundário é o
-  // site do cliente. Um <a> não pode morar dentro de outro, então o card vira
-  // <article> e o link principal se estica por cima dele (after:inset-0); o
-  // secundário fica acima, com z-index próprio.
-  if (c.opsSetor && c.href) {
+  // Card de Ops: o sistema do cliente é interno e não tem link público, então
+  // o clique abre a página do Donadão Ops já no setor daquele negócio, que
+  // mostra como o produto funciona. O site do cliente tem o card dele.
+  if (c.opsSetor) {
     return (
-      <article className="group relative rounded-brand-lg border border-white/[0.08] bg-charcoal p-6 text-offwhite transition-all duration-200 focus-within:-translate-y-1 focus-within:border-accent focus-within:shadow-card-hover hover:-translate-y-1 hover:border-accent hover:shadow-card-hover">
+      <Link
+        href={`/${lang}/ops?setor=${c.opsSetor}`}
+        className="group block rounded-brand-lg border border-white/[0.08] bg-charcoal p-6 text-offwhite no-underline transition-all duration-200 hover:-translate-y-1 hover:border-purple/60 hover:shadow-card-hover focus-visible:-translate-y-1 focus-visible:border-purple/60 focus-visible:shadow-card-hover"
+      >
         <CaseCardContent c={c} labels={labels} />
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px]">
-          <Link
-            href={`/${lang}/ops?setor=${c.opsSetor}`}
-            aria-label={c.title}
-            className="text-accent no-underline after:absolute after:inset-0 after:content-['']"
-          >
-            Donadão Ops →
-          </Link>
-          <a
-            href={c.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="relative z-10 text-offwhite/55 underline-offset-2 transition-colors hover:text-offwhite hover:underline"
-          >
-            {labels.siteLink} ↗
-          </a>
-        </div>
-      </article>
+        <div className="mt-4 font-mono text-[12px] text-purple">{labels.opsLink} →</div>
+      </Link>
     );
   }
 

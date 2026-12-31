@@ -142,10 +142,16 @@ export const en: Dictionary = {
         metric: 'Orders, clients and catalog in one place',
       },
       {
-        kind: 'Site + Ops · Auto repair',
-        title: 'Site + Ops running the auto shop',
-        desc: 'A site presenting services, capturing leads and opening a direct channel with the client, plus Ops running the shop’s day-to-day.',
+        kind: 'Landing page · Auto repair',
+        title: 'Institutional site for an auto shop',
+        desc: 'Landing page presenting services, capturing leads and opening a direct channel with the client. A real site for a business that lives offline.',
         metric: '↑ web quotes',
+      },
+      {
+        kind: 'Internal system · Auto repair',
+        title: 'Ops running the auto shop',
+        desc: 'Client’s internal system, no public demo. Donadão Ops running the shop’s day-to-day, with work orders, clients and vehicles in the same place.',
+        metric: 'Work orders, clients and vehicles in one place',
       },
       {
         kind: 'Editorial blog · Vegan',
@@ -166,7 +172,7 @@ export const en: Dictionary = {
         metric: 'Quote straight on WhatsApp',
       },
     ],
-    siteLink: 'see the site',
+    opsLink: 'See how Ops works',
   },
   products: {
     eyebrow: '◆ own products',

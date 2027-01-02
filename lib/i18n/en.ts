@@ -272,7 +272,7 @@ export const en: Dictionary = {
     label: '◆ diagnosis agent',
     labelGated: '◆ diagnosis agent · free run used',
     placeholder: 'describe your business problem in 1 sentence',
-    placeholderDisabled: 'drop your email below to continue',
+    placeholderDisabled: 'leave your contact below to continue',
     inputAria: 'Describe your business problem in one sentence',
     btnLabel: 'run diagnosis',
     btnLoading: 'running…',
@@ -285,22 +285,29 @@ export const en: Dictionary = {
     ],
     exampleAriaTemplate:
       'Fill input with example: {example}. You still need to click run diagnosis to submit.',
-    emailInputPlaceholder: 'you@email.com',
-    emailGate: {
-      eyebrowPlan: 'full plan',
-      eyebrowContinue: 'continue ↓',
-      title: 'Want the full plan + roadmap by email?',
-      sub: 'I’ll drop a detailed implementation plan in your inbox. No spam, no boring newsletter.',
-      cta: 'Get the plan',
+    leadForm: {
+      eyebrow: 'next step',
+      title: 'Want me to look at your case?',
+      sub: 'Leave your name and WhatsApp. I’ll read what you wrote and message you within 24h.',
+      nameLabel: 'Name',
+      whatsappLabel: 'WhatsApp with country code',
+      whatsappPlaceholder: '+1 212 555 0123',
+      emailLabel: 'Email (optional)',
+      emailPlaceholder: 'you@email.com',
+      cta: 'Message me',
       ctaLoading: 'sending…',
-      success: '✓ Sent! I’ll reach out via WhatsApp/email within 24h.',
-      altQuestion: 'Prefer to talk directly without leaving an email?',
+      success: '✓ Got it. I’ll read it and message you within 24h.',
+      errorWhatsapp: 'Check the WhatsApp number: start with + and your country code.',
+      errorFields: 'Check your name and email.',
+      errorSend: 'I couldn’t send your contact. Try again or message me directly.',
+      waFallback: 'Hi Vinicius. This is {nome}. I ran the diagnosis on the site: "{pergunta}"',
+      altQuestion: 'Rather book a time now?',
       altButton: 'Book a diagnosis →',
     },
     blockedMessage:
-      'To keep asking, drop your email and I’ll reach back. If you’d rather talk directly, book the diagnosis below. Both paths work.',
+      'To run it again, leave your name and WhatsApp and I’ll message you within 24h. If you’d rather pick a time, book it below.',
     blockedNetworkMessage:
-      'The free diagnoses for this network were already used today. On shared networks (mobile carrier, office), many people share the same IP. Drop your email and I’ll send you the full plan for your case, or book the diagnosis below.',
+      'The free diagnoses for this network were already used today. On shared networks (mobile carrier, office), many people share the same IP. Leave your name and WhatsApp to unlock yours, and I’ll message you within 24h.',
     dailyCap: {
       eyebrow: 'daily cap reached',
       message:
@@ -317,7 +324,7 @@ export const en: Dictionary = {
     errorOffline:
       'ERROR: agent offline. Try again in a few seconds or book directly on cal.com.',
     privacy:
-      'By using the agent, you agree that your question, IP and email (if provided) are stored for contact and service improvement. Per LGPD.',
+      'By using the agent, you agree that your question, IP and the contact details you provide (name, WhatsApp and email) are used for contact and service improvement. Per LGPD.',
     result: {
       youSaid: 'you said',
       routeNames: {
@@ -584,11 +591,11 @@ export const en: Dictionary = {
   privacy: {
     title: 'Privacy Policy',
     controller: 'Controller: Donadão Labs · contato@donadaolabs.com',
-    updated: 'Last updated: June 2026',
+    updated: 'Last updated: January 2027',
     sections: [
       {
         title: 'Data we collect',
-        body: 'We collect navigation data via Google Analytics 4 (GA4), only after your consent, and aggregated usage and performance metrics via Vercel (no cookies, without identifying you personally). If you use the diagnostic agent, we process the question you send, your IP address, your browser identifier (user-agent) and, when provided, your email, to generate the answer, follow up and improve the service. When we run campaigns, we may use advertising cookies (Google Ads) to measure conversions and for remarketing, also only with your consent. We do not collect sensitive personal data.',
+        body: 'We collect navigation data via Google Analytics 4 (GA4), only after your consent, and aggregated usage and performance metrics via Vercel (no cookies, without identifying you personally). If you use the diagnostic agent, we process the question you send, your IP address, your browser identifier (user-agent) and, when you provide them, your name, WhatsApp and email, to generate the answer, follow up and improve the service. When we run campaigns, we may use advertising cookies (Google Ads) to measure conversions and for remarketing, also only with your consent. We do not collect sensitive personal data.',
       },
       {
         title: 'Legal basis (LGPD / GDPR)',
@@ -600,11 +607,11 @@ export const en: Dictionary = {
       },
       {
         title: 'Sharing and international transfer',
-        body: 'We do not sell your data. To run the site, we rely on providers that may process data on servers outside Brazil/the EU (e.g. the United States): Google (GA4 and Google Ads), Vercel (hosting and usage metrics), Anthropic (the artificial intelligence provider that processes the questions sent to the diagnostic agent to generate the answer), Resend (sending the new-contact notification emails) and Telegram (internal notification of new contacts). These transfers occur under recognised safeguards (Standard Contractual Clauses and the EU-US Data Privacy Framework). We do not share your data with third parties beyond the providers necessary to run the service.',
+        body: 'We do not sell your data. To run the site, we rely on providers that may process data on servers outside Brazil/the EU (e.g. the United States): Google (GA4 and Google Ads), Vercel (hosting and usage metrics), Anthropic (the artificial intelligence provider that processes the questions sent to the diagnostic agent to generate the answer) and Resend (sending the new-contact notification emails). These transfers occur under recognised safeguards (Standard Contractual Clauses and the EU-US Data Privacy Framework). We do not share your data with third parties beyond the providers necessary to run the service.',
       },
       {
         title: 'Retention',
-        body: 'GA4 analytics data follows the retention period configured on the property (currently 14 months). The questions and contact data sent to the agent are not stored in a database of our own: they reach us through the new-contact notifications (email in our Google Workspace inbox and Telegram), where they are retained for up to 24 months after the last contact, unless you request deletion sooner. After these periods, data is anonymised or deleted.',
+        body: 'GA4 analytics data follows the retention period configured on the property (currently 14 months). The questions and contact data sent to the agent are not stored in a database of our own: they reach us through the new-contact notifications (email in our Google Workspace inbox), where they are retained for up to 24 months after the last contact, unless you request deletion sooner. After these periods, data is anonymised or deleted.',
       },
       {
         title: 'Your rights',

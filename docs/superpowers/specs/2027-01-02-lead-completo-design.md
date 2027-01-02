@@ -19,7 +19,7 @@ diagnóstico. O Vinicius precisa receber tudo num email e chamar o visitante à 
 Resposta automática ao visitante, CRM, gravação de lead em banco, mudança no prompt ou nas rotas.
 
 ## Restrições
-- Dado pessoal não vai para o Redis: só a marca `dl:cid:<id>:contato = 1`.
+- Nenhum dado de contato vai para o Redis: fica no navegador do visitante e no email do Vinicius.
 - Sem dependência nova em produção. Vitest entra só em desenvolvimento.
 
 ## Abordagens

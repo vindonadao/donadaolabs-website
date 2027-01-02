@@ -2,11 +2,13 @@
  * /api/diagnose — agente de diagnóstico (rev-2.23)
  *
  * O QUE FAZ:
- *   - Recebe POST { action, question, email, clientId, lang }
+ *   - Recebe POST { action, question, contato, clientId, lang }
  *   - Cap diário global de 100 diagnósticos (configurável)
  *   - Rate-limit de 10s por IP
- *   - Email gate: 1 diagnóstico grátis por navegador e 3 por IP em 24h;
- *     depois disso, sem email → 403 NEED_EMAIL
+ *   - Gate de contato: 1 diagnóstico grátis por navegador e 3 por IP em 24h;
+ *     depois disso, sem contato → 403 NEED_CONTACT
+ *   - action "register-lead": manda nome, WhatsApp, pergunta e diagnóstico num
+ *     email só, e só responde ok se o Resend aceitar
  *   - Chama Anthropic Claude Haiku 4.5 com saída estruturada (JSON schema)
  *   - Confere o JSON no servidor; se não servir, devolve o diagnóstico
  *     genérico (rota "sob_medida") em vez de quebrar a tela
@@ -32,6 +34,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { fallbackDiagnostico, parseDiagnostico, type Diagnostico } from '@/lib/diagnostico';
 import { DIAGNOSTICO_JSON_SCHEMA, buildSystemPrompt } from '@/lib/diagnostico-prompt';
+import { parseContato } from '@/lib/lead';
+import { linhasContato, montarAvisoLead } from '@/lib/lead-aviso';
 
 const DAILY_CAP = 100;
 const RATE_LIMIT_SECONDS = 10;
@@ -40,17 +44,22 @@ const MODEL = 'claude-haiku-4-5';
 // sem deixar o modelo se alongar (os tamanhos de cada campo vão no prompt).
 const MAX_TOKENS = 1200;
 const ASKED_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 dias
-const IP_FREE_LIMIT = 3; // diagnósticos grátis por IP antes do email gate (folga p/ CGNAT)
-const IP_WINDOW_SECONDS = 60 * 60 * 24; // janela de 24h do contador por IP
+const IP_FREE_LIMIT = 3; // diagnósticos grátis por IP antes do gate de contato (folga p/ CGNAT)
+const IP_WINDOW_SECONDS = 60 * 60 * 24; // janela de 24h dos contadores por IP
+const IP_LEAD_LIMIT = 10; // contatos por IP em 24h: folga pra rede compartilhada, freio pra spam
+const QUESTION_MAX = 1000;
 
 export const runtime = 'nodejs';
 
 type DiagnoseLang = 'pt' | 'en';
 
 interface DiagnoseBody {
-  action?: 'diagnose' | 'register-email';
+  action?: 'diagnose' | 'register-lead';
   question?: string;
-  email?: string | null;
+  /** Nome, WhatsApp e email. Conferido por `parseContato`. */
+  contato?: unknown;
+  /** Só no register-lead: o resultado que o visitante viu. */
+  diagnostico?: unknown;
   clientId?: string;
   /** Idioma da resposta do Claude. Default 'pt'. Notificações pro founder seguem em PT. */
   lang?: DiagnoseLang;
@@ -61,8 +70,8 @@ function normalizeLang(value: unknown): DiagnoseLang {
 }
 
 interface ErrorPayload {
-  code?: 'NEED_EMAIL' | 'DAILY_CAP' | 'RATE_LIMIT';
-  /** Só no NEED_EMAIL: 'client' = este navegador já rodou · 'ip' = a rede (IP) estourou a cota. */
+  code?: 'NEED_CONTACT' | 'DAILY_CAP' | 'RATE_LIMIT' | 'LEAD_LIMIT' | 'SEND_FAILED';
+  /** Só no NEED_CONTACT: 'client' = este navegador já rodou · 'ip' = a rede (IP) estourou a cota. */
   reason?: 'client' | 'ip';
   message: string;
 }
@@ -95,7 +104,9 @@ export async function POST(req: NextRequest): Promise<Response> {
 async function handle(req: NextRequest, body: DiagnoseBody): Promise<Response> {
 
   const action = body.action ?? 'diagnose';
-  const { question, email, clientId } = body;
+  const { question, clientId } = body;
+  const lang = normalizeLang(body.lang);
+  const contato = parseContato(body.contato, lang);
 
   if (!clientId || typeof clientId !== 'string' || clientId.length > 80) {
     return json({ message: 'clientId required' }, 400);
@@ -107,28 +118,33 @@ async function handle(req: NextRequest, body: DiagnoseBody): Promise<Response> {
       .trim() || '0.0.0.0';
   const ua = (req.headers.get('user-agent') ?? '').slice(0, 200);
 
-  // ─── register-email ────────────────────────────────────────────────────────
-  if (action === 'register-email') {
-    if (!isEmail(email)) return json({ message: 'invalid email' }, 400);
-    // Grava o email nos dois gates (clientId E ip) pra desbloquear ambos.
-    await Promise.all([
-      redis('SET', [`dl:cid:${clientId}:email`, email!, 'EX', String(ASKED_TTL_SECONDS)]),
-      redis('SET', [`dl:ip:${ip}:email`, email!, 'EX', String(ASKED_TTL_SECONDS)]),
-    ]);
-    const leadMessage =
-      `📩 EMAIL CAPTURADO\n` +
-      `cid: ${clientId.slice(0, 8)}\n` +
-      `email: ${email}\n` +
-      `IP: ${ip}\n` +
-      `UA: ${ua.slice(0, 60)}\n` +
-      `(visitante já tinha rodado um diagnóstico)`;
-    // Reply-To é o email do visitante: responder o aviso já responde o lead.
-    await notify(`Novo lead capturado · ${email}`, leadMessage, email!);
+  // ─── register-lead ─────────────────────────────────────────────────────────
+  // O contato vai direto pro email do founder e não é gravado em banco nem no
+  // Redis: é o que a política de privacidade promete. Quem guarda é o navegador
+  // do visitante, que manda o contato junto das próximas perguntas.
+  if (action === 'register-lead') {
+    if (!contato) return json({ message: 'invalid contact' }, 400);
+
+    const leadKey = `dl:ip:${ip}:leads`;
+    const leads = (await redis('INCR', [leadKey])) as number;
+    if (leads === 1) await redis('EXPIRE', [leadKey, String(IP_WINDOW_SECONDS)]);
+    if (leads > IP_LEAD_LIMIT) {
+      return json({ code: 'LEAD_LIMIT', message: 'too many leads' }, 429);
+    }
+
+    const aviso = montarAvisoLead({
+      contato,
+      question: typeof question === 'string' ? question.trim().slice(0, QUESTION_MAX) : '',
+      diagnostico: parseDiagnostico(body.diagnostico),
+    });
+    if (!(await notify(aviso.subject, aviso.text, contato.email ?? undefined))) {
+      return json({ code: 'SEND_FAILED', message: 'lead not delivered' }, 502);
+    }
     return json({ ok: true }, 200);
   }
 
   // ─── diagnose ──────────────────────────────────────────────────────────────
-  if (!question || typeof question !== 'string' || question.length < 4 || question.length > 1000) {
+  if (!question || typeof question !== 'string' || question.length < 4 || question.length > QUESTION_MAX) {
     return json({ message: 'question must be 4–1000 chars' }, 400);
   }
 
@@ -147,7 +163,7 @@ async function handle(req: NextRequest, body: DiagnoseBody): Promise<Response> {
   }
   await redis('SET', [rlKey, '1', 'EX', String(RATE_LIMIT_SECONDS)]);
 
-  // 3) email gate — dupla camada: clientId (navegador) + IP (rede).
+  // 3) gate de contato — dupla camada: clientId (navegador) + IP (rede).
   //   - clientId: 1 diagnóstico grátis por navegador (localStorage).
   //   - IP: até IP_FREE_LIMIT grátis por 24h. Antes o IP era booleano (1 e
   //     pronto), o que quebrava CGNAT: operadoras (Vivo/Claro/TIM) e escritórios
@@ -156,35 +172,28 @@ async function handle(req: NextRequest, body: DiagnoseBody): Promise<Response> {
   //     Contador com folga (3/24h) preserva o controle de custo sem punir a rede.
   // `reason` distingue os dois casos p/ a UI mostrar a mensagem honesta certa.
   const askedKey = `dl:cid:${clientId}:asked`;
-  const emailKey = `dl:cid:${clientId}:email`;
   const ipCountKey = `dl:ip:${ip}:count`;
-  const ipEmailKey = `dl:ip:${ip}:email`;
-  const [askedBefore, storedEmail, ipCountRaw, ipStoredEmail] = await Promise.all([
+  const [askedBefore, ipCountRaw] = await Promise.all([
     redis('GET', [askedKey]) as Promise<string | null>,
-    redis('GET', [emailKey]) as Promise<string | null>,
     redis('GET', [ipCountKey]) as Promise<string | null>,
-    redis('GET', [ipEmailKey]) as Promise<string | null>,
   ]);
-  const effectiveEmail =
-    (isEmail(email) ? email! : null) ?? storedEmail ?? ipStoredEmail ?? null;
   const ipCount = parseInt(ipCountRaw ?? '0', 10);
-  if (!effectiveEmail) {
+  if (!contato) {
     if (askedBefore) {
       return json(
-        { code: 'NEED_EMAIL', reason: 'client', message: 'email required to continue' },
+        { code: 'NEED_CONTACT', reason: 'client', message: 'contact required to continue' },
         403,
       );
     }
     if (ipCount >= IP_FREE_LIMIT) {
       return json(
-        { code: 'NEED_EMAIL', reason: 'ip', message: 'network free quota reached' },
+        { code: 'NEED_CONTACT', reason: 'ip', message: 'network free quota reached' },
         403,
       );
     }
   }
 
   // 4) Anthropic
-  const lang = normalizeLang(body.lang);
   // Se o provedor falhar, tenta mais uma vez. Se falhar de novo, o visitante
   // recebe o diagnóstico genérico com os botões de contato, nunca uma tela de
   // erro. O detalhe do provedor fica no log do servidor, não vai pro visitante.
@@ -226,16 +235,6 @@ async function handle(req: NextRequest, body: DiagnoseBody): Promise<Response> {
     const ipBumped = (await redis('INCR', [ipCountKey])) as number;
     if (ipBumped === 1) await redis('EXPIRE', [ipCountKey, String(IP_WINDOW_SECONDS)]);
   }
-  if (effectiveEmail) {
-    const promises: Array<Promise<unknown>> = [];
-    if (!storedEmail) {
-      promises.push(redis('SET', [emailKey, effectiveEmail, 'EX', String(ASKED_TTL_SECONDS)]));
-    }
-    if (!ipStoredEmail) {
-      promises.push(redis('SET', [ipEmailKey, effectiveEmail, 'EX', String(ASKED_TTL_SECONDS)]));
-    }
-    if (promises.length > 0) await Promise.all(promises);
-  }
   if (!providerDown) {
     await redis('INCR', [capKey]);
     await redis('EXPIRE', [capKey, String(60 * 60 * 26)]);
@@ -248,7 +247,7 @@ async function handle(req: NextRequest, body: DiagnoseBody): Promise<Response> {
     `Novo diagnóstico · ${diagnostico.rota}${diagnostico.setor ? ` · ${diagnostico.setor}` : ''}${providerDown ? ' · PROVEDOR DE IA FORA' : ''}`,
     `🔥 NOVO DIAGNÓSTICO\n` +
       `cid: ${clientId.slice(0, 8)}\n` +
-      `email: ${effectiveEmail ?? '(não fornecido — gate ativa na 2ª pergunta)'}\n` +
+      `${contato ? linhasContato(contato) : 'Contato: ainda não deixou'}\n` +
       `IP: ${ip}\n` +
       `UA: ${ua.slice(0, 60)}\n` +
       `cap: ${used + 1}/${DAILY_CAP}\n\n` +
@@ -257,7 +256,7 @@ async function handle(req: NextRequest, body: DiagnoseBody): Promise<Response> {
       `${diagnostico.aviso_caixa ? ' · pediu frente de caixa' : ''}\n\n` +
       `PERGUNTA:\n${question.slice(0, 400)}\n\n` +
       `RESPOSTA:\n${diagnostico.diagnostico.slice(0, 700)}`,
-    effectiveEmail ?? undefined,
+    contato?.email ?? undefined,
   );
 
   return json(
@@ -288,10 +287,6 @@ function json(payload: Record<string, unknown> | ErrorPayload, status = 200): Re
       'Access-Control-Allow-Headers': 'Content-Type',
     },
   });
-}
-
-function isEmail(s: unknown): s is string {
-  return typeof s === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) && s.length <= 120;
 }
 
 interface AnthropicResponse {
@@ -355,19 +350,27 @@ async function callAnthropic(question: string, lang: DiagnoseLang): Promise<unkn
 // pendente depois do `return` é descartado quando a função termina.
 // Adicionar ~500ms na resposta é trade-off aceitável pra garantir que cada
 // lead/diagnóstico notifique. Falha de canal vai pro log e nunca derruba o agente.
-async function notify(subject: string, text: string, replyTo?: string): Promise<void> {
-  await Promise.allSettled([
-    notifyEmail(subject, text, replyTo).catch((e) => console.error('[email]', (e as Error).message)),
+//
+// Devolve se o EMAIL foi aceito: é o canal principal, e a tela de contato só
+// confirma pro visitante quando ele responde ok.
+async function notify(subject: string, text: string, replyTo?: string): Promise<boolean> {
+  const [emailAceito] = await Promise.all([
+    notifyEmail(subject, text, replyTo).catch((e) => {
+      console.error('[email]', (e as Error).message);
+      return false;
+    }),
     notifyWhatsApp(text).catch((e) => console.error('[whatsapp]', (e as Error).message)),
   ]);
+  return emailAceito;
 }
 
 // Email via Resend (resend.com). Quando o visitante deixou email, ele vai no
 // Reply-To: apertar "Responder" manda a resposta direto pra ele.
-async function notifyEmail(subject: string, text: string, replyTo?: string): Promise<void> {
+async function notifyEmail(subject: string, text: string, replyTo?: string): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   if (isPlaceholder(apiKey)) {
-    return; // canal não configurado — segue em frente em silêncio
+    console.error('[email] RESEND_API_KEY ausente, aviso não enviado');
+    return false;
   }
 
   const to = process.env.NOTIFICATION_EMAIL || 'contato@donadaolabs.com';
@@ -393,6 +396,7 @@ async function notifyEmail(subject: string, text: string, replyTo?: string): Pro
     const t = await r.text();
     throw new Error(`resend ${r.status}: ${t.slice(0, 200)}`);
   }
+  return true;
 }
 
 async function notifyWhatsApp(text: string): Promise<void> {

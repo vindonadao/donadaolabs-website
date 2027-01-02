@@ -169,15 +169,23 @@ export interface Dictionary {
     examples: string[];
     /** Template do aria-label dos chips de exemplo (use `{example}` como placeholder). */
     exampleAriaTemplate: string;
-    emailInputPlaceholder: string;
-    emailGate: {
-      eyebrowPlan: string;
-      eyebrowContinue: string;
+    leadForm: {
+      eyebrow: string;
       title: string;
       sub: string;
+      nameLabel: string;
+      whatsappLabel: string;
+      whatsappPlaceholder: string;
+      emailLabel: string;
+      emailPlaceholder: string;
       cta: string;
       ctaLoading: string;
       success: string;
+      errorWhatsapp: string;
+      errorFields: string;
+      errorSend: string;
+      /** WhatsApp quando o envio falha (`{nome}`, `{pergunta}`). */
+      waFallback: string;
       altQuestion: string;
       altButton: string;
     };

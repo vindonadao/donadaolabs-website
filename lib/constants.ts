@@ -568,12 +568,6 @@ export const AGENT = {
     'minha equipe perde 10h/semana copiando dado entre planilha e WhatsApp',
     'quero um site de apresentação que capte lead direto pra CRM',
   ],
-  emailGate: {
-    title: 'Quer o plano completo + roadmap por email?',
-    sub: 'Deixo um plano detalhado de implementação na sua caixa. Sem spam, sem newsletter chata.',
-    cta: 'Receber plano',
-    success: '✓ Enviado! Te chamo no WhatsApp/email em até 24h.',
-  },
   blockedMessage:
     'Pra continuar perguntando, deixe seu email — assim eu te chamo de volta. Se prefere falar comigo direto, agenda o diagnóstico ali embaixo. Os dois caminhos funcionam.',
   dailyCapMessage:

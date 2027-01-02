@@ -13,17 +13,17 @@
 - Voltar da página do Ops → formulário continua lá.
 
 ## Tarefa 1 — `lib/lead.ts`
-- [ ] Testes em `tests/lead.test.ts`, ver falhar
-- [ ] `normalizarWhatsapp(v: unknown, lang: Locale): string | null`
-- [ ] `parseContato(raw: unknown, lang: Locale): Contato | null`
-- [ ] `montarAvisoLead({ contato, question, diagnostico }): { subject; text }`
+- [x] Testes em `tests/lead.test.ts`, ver falhar
+- [x] `normalizarWhatsapp(v: unknown, lang: Locale): string | null`
+- [x] `parseContato(raw: unknown, lang: Locale): Contato | null`
+- [x] `lib/lead-aviso.ts`: `montarAvisoLead({ contato, question, diagnostico }): { subject; text }`
 
 ## Tarefa 2 — `app/api/diagnose/route.ts`
-- [ ] Testes em `tests/diagnose-route.test.ts`, ver falhar
-- [ ] Ação `register-lead` no lugar de `register-email`; 502 `SEND_FAILED`, 429 `LEAD_LIMIT`
-- [ ] Gate `NEED_CONTACT` só por navegador; fim do email por IP
+- [x] Testes em `tests/diagnose-route.test.ts`, ver falhar
+- [x] Ação `register-lead` no lugar de `register-email`; 502 `SEND_FAILED`, 429 `LEAD_LIMIT`
+- [x] Gate `NEED_CONTACT` só por navegador; contato vem do navegador, fim do email por IP
 
 ## Tarefa 3 — Tela e textos
-- [ ] `components/lead-form.tsx`, `components/live-agent.tsx`, `lib/i18n/*`, privacidade
-- [ ] Conferir no navegador em 375px e 1280px: sucesso, falha e volta do Ops
-- [ ] lint, typecheck, testes, build, CHANGELOG, README-DEPLOY
+- [x] `components/lead-form.tsx`, `components/live-agent.tsx`, `lib/i18n/*`, privacidade
+- [x] Conferir no navegador em 375px e 1280px: sucesso, falha e volta do Ops
+- [x] lint, typecheck, testes, build, CHANGELOG, README-DEPLOY

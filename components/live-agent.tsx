@@ -2,22 +2,24 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AgentResult } from '@/components/agent-result';
+import { LeadForm } from '@/components/lead-form';
 import { TrackedCalLink } from '@/components/tracked-cal-link';
 import { AGENT, LINKS } from '@/lib/constants';
 import { parseDiagnostico, type Diagnostico } from '@/lib/diagnostico';
 import { event as gaEvent } from '@/lib/gtag';
 import type { Dictionary, Locale } from '@/lib/i18n';
+import type { Contato } from '@/lib/lead';
 
 type BlockKind = '' | 'cap' | 'rate';
 
 interface AgentState {
   askedOnce: boolean;
-  email: string;
+  contato: Contato | null;
 }
 
 interface CallPayload {
   question: string;
-  email: string | null;
+  contato: Contato | null;
   clientId: string;
   lang: Locale;
 }
@@ -29,8 +31,8 @@ interface CallResult {
 }
 
 interface CallError extends Error {
-  code?: 'NEED_EMAIL' | 'DAILY_CAP' | 'RATE_LIMIT';
-  /** No NEED_EMAIL: 'client' = este navegador já rodou · 'ip' = a rede estourou a cota. */
+  code?: 'NEED_CONTACT' | 'DAILY_CAP' | 'RATE_LIMIT';
+  /** No NEED_CONTACT: 'client' = este navegador já rodou · 'ip' = a rede estourou a cota. */
   reason?: 'client' | 'ip';
   fallback?: boolean;
 }
@@ -60,12 +62,18 @@ function getClientId(): string {
   }
 }
 
+const EMPTY_STATE: AgentState = { askedOnce: false, contato: null };
+
+// Até a rev-2.24 o estado guardava só `email`. Quem vem de lá não deixou nome
+// nem WhatsApp, então volta a ver o formulário.
 function loadState(): AgentState {
   try {
     const raw = localStorage.getItem('dl_agent_state');
-    return raw ? (JSON.parse(raw) as AgentState) : { askedOnce: false, email: '' };
+    if (!raw) return EMPTY_STATE;
+    const s = JSON.parse(raw) as Partial<AgentState>;
+    return { askedOnce: s.askedOnce === true, contato: s.contato ?? null };
   } catch {
-    return { askedOnce: false, email: '' };
+    return EMPTY_STATE;
   }
 }
 
@@ -91,9 +99,22 @@ function loadResult(): Diagnostico | null {
   }
 }
 
-function saveResult(d: Diagnostico): void {
+// A pergunta vai junto do resultado: se o contato for deixado depois de uma
+// visita à página do Ops, o aviso ainda diz o que o visitante escreveu.
+const QUESTION_KEY = 'dl_agent_question';
+
+function loadQuestion(): string {
+  try {
+    return localStorage.getItem(QUESTION_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function saveResult(d: Diagnostico, question: string): void {
   try {
     localStorage.setItem(RESULT_KEY, JSON.stringify(d));
+    localStorage.setItem(QUESTION_KEY, question);
   } catch {
     /* localStorage unavailable */
   }
@@ -123,18 +144,6 @@ async function callAgent(payload: CallPayload): Promise<CallResult> {
   return data;
 }
 
-async function registerEmail(payload: { email: string; clientId: string }): Promise<void> {
-  try {
-    await fetch(AGENT.apiEndpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'register-email', ...payload }),
-    });
-  } catch {
-    /* preview without backend */
-  }
-}
-
 export function LiveAgent({ dict, lang }: LiveAgentProps): React.ReactElement {
   const t = dict.agent;
   const [input, setInput] = useState('');
@@ -143,11 +152,9 @@ export function LiveAgent({ dict, lang }: LiveAgentProps): React.ReactElement {
   const [loading, setLoading] = useState(false);
   const [blockMsg, setBlockMsg] = useState('');
   const [blockKind, setBlockKind] = useState<BlockKind>('');
-  const [needEmail, setNeedEmail] = useState(false);
-  const [persisted, setPersisted] = useState<AgentState>({ askedOnce: false, email: '' });
-  const [email, setEmail] = useState('');
-  const [emailLoading, setEmailLoading] = useState(false);
-  const [emailSuccess, setEmailSuccess] = useState(false);
+  const [needContact, setNeedContact] = useState(false);
+  const [question, setQuestion] = useState('');
+  const [persisted, setPersisted] = useState<AgentState>(EMPTY_STATE);
   const clientId = useRef('');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -159,22 +166,22 @@ export function LiveAgent({ dict, lang }: LiveAgentProps): React.ReactElement {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPersisted(s);
     setResult(loadResult());
-    if (s.email) {
-      setEmail(s.email);
-      setEmailSuccess(true);
-    }
+    setQuestion(loadQuestion());
+    // Quem volta da página do Ops reencontra o formulário, não só o resultado.
+    if (s.askedOnce && !s.contato) setNeedContact(true);
   }, []);
 
   const run = async (q: string): Promise<void> => {
     if (!q || loading) return;
-    if (persisted.askedOnce && !persisted.email) {
-      setNeedEmail(true);
+    if (persisted.askedOnce && !persisted.contato) {
+      setNeedContact(true);
       setBlockMsg(t.blockedMessage);
       setBlockKind('');
       return;
     }
     setLoading(true);
     setResult(null);
+    setQuestion(q);
     setErrorText('');
     setBlockMsg('');
     setBlockKind('');
@@ -182,27 +189,29 @@ export function LiveAgent({ dict, lang }: LiveAgentProps): React.ReactElement {
     try {
       const data = await callAgent({
         question: q,
-        email: persisted.email || null,
+        contato: persisted.contato,
         clientId: clientId.current,
         lang,
       });
       const d = parseDiagnostico(data.diagnostico);
       if (!d) throw new Error('invalid-diagnostico');
       setResult(d);
-      gaEvent('agent_run', { lang, has_email: Boolean(persisted.email) });
+      gaEvent('agent_run', { lang, has_contact: Boolean(persisted.contato) });
       gaEvent('diagnostico_rota', { rota: d.rota, alternativa: d.alternativa, setor: d.setor });
       // No diagnóstico genérico o servidor não gasta o grátis do navegador:
       // o visitante pode reescrever e rodar de novo, e nada é guardado.
       if (data.fallback) return;
-      saveResult(d);
+      saveResult(d, q);
       const next: AgentState = { ...persisted, askedOnce: true };
       setPersisted(next);
       saveState(next);
-      if (!next.email) setNeedEmail(true);
+      if (!next.contato) setNeedContact(true);
     } catch (e) {
       const err = e as CallError;
-      if (err.code === 'NEED_EMAIL') {
-        setNeedEmail(true);
+      if (err.code === 'NEED_CONTACT') {
+        setNeedContact(true);
+        // Se o servidor não aceitou o contato guardado, pede de novo.
+        setPersisted((s) => ({ ...s, contato: null }));
         // 'ip' = a rede (IP compartilhado/CGNAT) estourou a cota, não este visitante
         // — mensagem honesta pra não parecer que o agente é encenação.
         setBlockMsg(err.reason === 'ip' ? t.blockedNetworkMessage : t.blockedMessage);
@@ -221,26 +230,19 @@ export function LiveAgent({ dict, lang }: LiveAgentProps): React.ReactElement {
     }
   };
 
-  const submitEmail = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
-    e.preventDefault();
-    const v = email.trim();
-    if (!v.includes('@') || v.length < 5) return;
-    setEmailLoading(true);
-    await registerEmail({ email: v, clientId: clientId.current });
-    const next: AgentState = { askedOnce: true, email: v };
+  const leadSent = (contato: Contato): void => {
+    const next: AgentState = { askedOnce: persisted.askedOnce, contato };
     setPersisted(next);
     saveState(next);
-    setEmailSuccess(true);
-    setNeedEmail(false);
+    setNeedContact(false);
     setBlockMsg('');
-    setEmailLoading(false);
   };
 
-  const inputDisabled = persisted.askedOnce && !persisted.email && needEmail;
-  // Estado de gate: email pedido, nenhum diagnóstico na tela e nada rodando.
+  const inputDisabled = persisted.askedOnce && !persisted.contato && needContact;
+  // Estado de gate: contato pedido, nenhum diagnóstico na tela e nada rodando.
   // Aqui o rótulo vira o label honesto de limite ("diagnóstico grátis usado").
   const output = result !== null || errorText !== '';
-  const gated = needEmail && !output && !loading;
+  const gated = needContact && !output && !loading;
 
   return (
     <div className="relative overflow-hidden rounded-brand-lg border border-white/[0.08] bg-charcoal p-[20px_22px] text-offwhite">
@@ -314,7 +316,7 @@ export function LiveAgent({ dict, lang }: LiveAgentProps): React.ReactElement {
       )}
 
       {/* Hard blocks (cap diário / rate limit) */}
-      {blockMsg && !needEmail && (
+      {blockMsg && !needContact && (
         <div
           className={`mt-1 rounded-[10px] border p-[16px_18px] ${
             blockKind === 'cap'
@@ -354,54 +356,21 @@ export function LiveAgent({ dict, lang }: LiveAgentProps): React.ReactElement {
         </div>
       )}
 
-      {/* Email gate */}
-      {needEmail && !emailSuccess && (
-        <div className="mt-1 rounded-[10px] border border-accent bg-gradient-to-b from-white/[0.04] to-transparent p-[16px_18px]">
-          <div className="mb-2 font-mono text-[10px] uppercase tracking-widest text-accent">
-            ◆ {persisted.askedOnce && blockMsg ? t.emailGate.eyebrowContinue : t.emailGate.eyebrowPlan}
-          </div>
-          <div className="mb-1 text-[15px] font-medium text-offwhite">{t.emailGate.title}</div>
-          <div className="mb-3.5 text-[13px] leading-relaxed text-offwhite/55">
-            {blockMsg || t.emailGate.sub}
-          </div>
-          <form onSubmit={submitEmail} className="flex flex-col gap-2 sm:flex-row">
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={t.emailInputPlaceholder}
-              autoComplete="email"
-              className="min-w-0 flex-1 rounded-[8px] border border-white/[0.08] bg-ink px-3.5 py-2.5 text-sm text-offwhite outline-none"
-            />
-            <button
-              type="submit"
-              disabled={emailLoading || !email.includes('@')}
-              className="rounded-[8px] bg-accent px-[18px] py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-black disabled:opacity-50 sm:py-0"
-            >
-              {emailLoading ? t.emailGate.ctaLoading : t.emailGate.cta} →
-            </button>
-          </form>
-          <div className="mt-2.5 font-mono text-[10px] leading-relaxed text-offwhite/55">
-            {t.privacy}
-          </div>
-          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-white/[0.08] pt-3.5">
-            <span className="text-[13px] text-offwhite/55">{t.emailGate.altQuestion}</span>
-            <TrackedCalLink
-              href={LINKS.cal}
-              location="agent_email_gate"
-              className="rounded-[6px] border border-accent px-3 py-1.5 font-mono text-xs text-accent"
-            >
-              {t.emailGate.altButton}
-            </TrackedCalLink>
-          </div>
-        </div>
+      {needContact && !persisted.contato && (
+        <LeadForm
+          dict={dict}
+          lang={lang}
+          blockMsg={blockMsg}
+          question={question || input.trim()}
+          diagnostico={result}
+          getClientId={() => clientId.current}
+          onSent={leadSent}
+        />
       )}
 
-      {/* Email success confirmation */}
-      {emailSuccess && persisted.email && (
-        <div className="flex items-center gap-2 pt-2.5 font-mono text-xs text-accent">
-          <span>✓</span> {t.emailGate.success}
+      {persisted.contato && (
+        <div role="status" className="flex items-center gap-2 pt-2.5 font-mono text-xs text-accent">
+          {t.leadForm.success}
         </div>
       )}
     </div>

@@ -301,11 +301,13 @@ export const pt: Dictionary = {
       errorFields: 'Confere o nome e o email.',
       errorSend: 'Não consegui enviar seu contato. Tenta de novo ou me chama direto.',
       waFallback: 'Oi, Vinicius. Aqui é {nome}. Fiz o diagnóstico no site: "{pergunta}"',
-      altQuestion: 'Prefere já marcar um horário?',
-      altButton: 'Agendar diagnóstico →',
+      altQuestion: 'Prefere falar agora?',
+      altButton: 'Me chama no WhatsApp',
+      answerPlaceholder: 'Responda em 1 frase (opcional)',
+      waNoResult: 'Oi, Vinicius. Vim pelo site e quero falar sobre o meu negócio.',
     },
     blockedMessage:
-      'Pra rodar de novo, deixa seu nome e WhatsApp e eu te chamo em até 24h. Se prefere marcar um horário, agenda ali embaixo.',
+      'Pra rodar de novo, deixa seu nome e WhatsApp e eu te chamo em até 24h.',
     blockedNetworkMessage:
       'Os diagnósticos grátis desta rede já foram usados hoje. Em rede compartilhada (operadora, escritório), várias pessoas dividem o mesmo IP. Deixa seu nome e WhatsApp pra liberar o seu, e eu te chamo em até 24h.',
     dailyCap: {
@@ -336,7 +338,6 @@ export const pt: Dictionary = {
         automacao: 'Automação com IA',
         sob_medida: 'Projeto sob medida',
       },
-      alsoFits: 'Também pode fazer sentido:',
       tableEvery: 'Em todo negócio',
       tableYours: 'No seu',
       nucleos: {
@@ -347,15 +348,12 @@ export const pt: Dictionary = {
         retorno: 'Retorno',
       },
       ctaOps: 'Ver como fica no seu negócio',
-      ctaSchedule: 'Agendar diagnóstico',
       ctaWhatsapp: 'Falar no WhatsApp',
-      answerWhatsapp: 'Responder no WhatsApp',
       cashNote: 'O Ops trabalha ao lado do seu caixa, não no lugar dele.',
       waOps: 'Oi, Vinicius. Fiz o diagnóstico no site. Meu negócio é {setor} e quero ver o Ops.',
       waOpsNoSector: 'Oi, Vinicius. Fiz o diagnóstico no site e quero ver o Ops.',
       waOther:
         'Oi, Vinicius. Fiz o diagnóstico no site e o resultado foi {rota}. Podemos conversar?',
-      waQuestion: 'Oi, Vinicius. Fiz o diagnóstico no site e ele me perguntou: "{pergunta}"',
     },
   },
   ship: {

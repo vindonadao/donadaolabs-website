@@ -61,6 +61,21 @@ export function parseContato(raw: unknown, lang: Locale): Contato | null {
   return { nome, whatsapp, email: email || null };
 }
 
+/** Limite do que o visitante escreveu, já com a resposta à pergunta do agente. */
+export const QUESTION_LEAD_MAX = 1500;
+export const RESPOSTA_MAX = 300;
+
+/**
+ * Entrada vaga faz o agente devolver uma pergunta, respondida no formulário.
+ * As duas vão pro aviso junto da mensagem original, que cede espaço se preciso.
+ */
+export function juntarResposta(question: string, pergunta: string | null, resposta: string): string {
+  const r = resposta.trim().slice(0, RESPOSTA_MAX);
+  if (!pergunta || !r) return question;
+  const extra = `\n\nO agente perguntou: ${pergunta}\nResposta: ${r}`;
+  return question.slice(0, QUESTION_LEAD_MAX - extra.length) + extra;
+}
+
 /**
  * Forma que fica no navegador. O "+" faz o número valer nas duas línguas:
  * sem ele, quem trocasse de PT pra EN seria barrado por falta de DDI.

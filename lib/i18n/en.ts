@@ -301,11 +301,13 @@ export const en: Dictionary = {
       errorFields: 'Check your name and email.',
       errorSend: 'I couldn’t send your contact. Try again or message me directly.',
       waFallback: 'Hi Vinicius. This is {nome}. I ran the diagnosis on the site: "{pergunta}"',
-      altQuestion: 'Rather book a time now?',
-      altButton: 'Book a diagnosis →',
+      altQuestion: 'Rather talk now?',
+      altButton: 'Message me on WhatsApp',
+      answerPlaceholder: 'Answer in 1 sentence (optional)',
+      waNoResult: 'Hi Vinicius. I came from the site and want to talk about my business.',
     },
     blockedMessage:
-      'To run it again, leave your name and WhatsApp and I’ll message you within 24h. If you’d rather pick a time, book it below.',
+      'To run it again, leave your name and WhatsApp and I’ll message you within 24h.',
     blockedNetworkMessage:
       'The free diagnoses for this network were already used today. On shared networks (mobile carrier, office), many people share the same IP. Leave your name and WhatsApp to unlock yours, and I’ll message you within 24h.',
     dailyCap: {
@@ -336,7 +338,6 @@ export const en: Dictionary = {
         automacao: 'AI automation',
         sob_medida: 'Custom project',
       },
-      alsoFits: 'This could also fit:',
       tableEvery: 'In every business',
       tableYours: 'In yours',
       nucleos: {
@@ -347,15 +348,12 @@ export const en: Dictionary = {
         retorno: 'Follow-up',
       },
       ctaOps: 'See how it fits your business',
-      ctaSchedule: 'Book a diagnosis',
       ctaWhatsapp: 'Message on WhatsApp',
-      answerWhatsapp: 'Answer on WhatsApp',
       cashNote: 'Ops works alongside your point of sale, not in place of it.',
       waOps: 'Hi Vinicius. I ran the diagnosis on the site. My business is {setor} and I want to see Ops.',
       waOpsNoSector: 'Hi Vinicius. I ran the diagnosis on the site and I want to see Ops.',
       waOther:
         'Hi Vinicius. I ran the diagnosis on the site and the result was {rota}. Can we talk?',
-      waQuestion: 'Hi Vinicius. I ran the diagnosis on the site and it asked me: "{pergunta}"',
     },
   },
   ship: {

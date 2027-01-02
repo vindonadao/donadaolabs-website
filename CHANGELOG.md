@@ -14,6 +14,8 @@ and this project uses revision-based versioning (`rev-X.Y`).
 
 ### Changed
 
+- **WhatsApp do site passa a ser +351 913 248 684.** O número anterior, de Santos, não tem WhatsApp. O número sai da variável `NEXT_PUBLIC_WHATSAPP_NUMBER` e fica em `lib/whatsapp.ts`.
+- **Uma ação só depois do diagnóstico:** o formulário. Saem do cartão os botões de agendar e de WhatsApp e a linha "Também pode fazer sentido". O WhatsApp vira um link discreto e a pergunta do agente é respondida no próprio formulário.
 - A promessa de "plano completo por email" sai. Entra "Eu leio e te chamo em até 24h".
 - Quem volta da página do Ops reencontra o formulário. Antes ele sumia.
 - Evento do GA4 `lead_enviado`; em `agent_run`, `has_email` vira `has_contact`.

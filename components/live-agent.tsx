@@ -356,7 +356,7 @@ export function LiveAgent({ dict, lang }: LiveAgentProps): React.ReactElement {
         </div>
       )}
 
-      {needContact && !persisted.contato && (
+      {(needContact || result) && !persisted.contato && (
         <LeadForm
           dict={dict}
           lang={lang}

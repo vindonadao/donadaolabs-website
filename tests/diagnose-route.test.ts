@@ -135,3 +135,9 @@ test('quem já deixou contato não é barrado se o Redis perder os dados', async
   vi.advanceTimersByTime(11_000);
   expect((await post({ ...pergunta, contato: CONTATO }, ip)).status).toBe(200);
 });
+
+test('resposta à pergunta do agente chega inteira no aviso', async () => {
+  const question = `${'a'.repeat(1000)}\n\nResposta: vendo pão`;
+  await post(lead('a', { question }), ipNovo());
+  expect(emails[0].text).toContain('Resposta: vendo pão');
+});

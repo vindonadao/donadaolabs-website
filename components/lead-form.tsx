@@ -1,15 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { TrackedCalLink } from '@/components/tracked-cal-link';
 import { WhatsappLink } from '@/components/whatsapp-link';
-import { AGENT, LINKS } from '@/lib/constants';
+import { AGENT } from '@/lib/constants';
 import type { Diagnostico } from '@/lib/diagnostico';
 import { event as gaEvent } from '@/lib/gtag';
 import type { Dictionary, Locale } from '@/lib/i18n';
 import {
   NOME_MAX,
+  RESPOSTA_MAX,
   contatoParaGuardar,
+  juntarResposta,
   normalizarWhatsapp,
   parseContato,
   type Contato,
@@ -45,10 +46,21 @@ export function LeadForm({
   onSent,
 }: LeadFormProps): React.ReactElement {
   const t = dict.agent.leadForm;
+  const pergunta = diagnostico?.pergunta ?? null;
   const [contato, setContato] = useState({ nome: '', whatsapp: '', email: '' });
+  const [resposta, setResposta] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [failed, setFailed] = useState(false);
+
+  const r = dict.agent.result;
+  const waMessage = !diagnostico
+    ? t.waNoResult
+    : diagnostico.rota === 'ops'
+      ? diagnostico.setor
+        ? r.waOps.replace('{setor}', () => diagnostico.setor)
+        : r.waOpsNoSector
+      : r.waOther.replace('{rota}', r.routeNames[diagnostico.rota]);
 
   const set =
     (campo: keyof typeof contato) =>
@@ -75,7 +87,7 @@ export function LeadForm({
           clientId: getClientId(),
           lang,
           contato,
-          question,
+          question: juntarResposta(question, pergunta, resposta),
           diagnostico,
         }),
       });
@@ -91,7 +103,7 @@ export function LeadForm({
   };
 
   return (
-    <div className="mt-1 rounded-[10px] border border-accent bg-gradient-to-b from-white/[0.04] to-transparent p-[16px_18px]">
+    <div data-lead-form className="mt-1 rounded-[10px] border border-accent bg-gradient-to-b from-white/[0.04] to-transparent p-[16px_18px]">
       <div className="mb-2 font-mono text-[10px] uppercase tracking-widest text-accent">
         ◆ {t.eyebrow}
       </div>
@@ -99,6 +111,19 @@ export function LeadForm({
       <div className="mb-3.5 text-[13px] leading-relaxed text-offwhite/55">{blockMsg || t.sub}</div>
 
       <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
+        {pergunta && (
+          <label className={`${LABEL} sm:col-span-2`}>
+            <span className="text-[14px] leading-snug text-offwhite">{pergunta}</span>
+            <input
+              type="text"
+              maxLength={RESPOSTA_MAX}
+              placeholder={t.answerPlaceholder}
+              value={resposta}
+              onChange={(e) => setResposta(e.target.value)}
+              className={INPUT}
+            />
+          </label>
+        )}
         <label className={LABEL}>
           {t.nameLabel}
           <input
@@ -166,16 +191,20 @@ export function LeadForm({
       <div className="mt-2.5 font-mono text-[10px] leading-relaxed text-offwhite/55">
         {dict.agent.privacy}
       </div>
-      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-white/[0.08] pt-3.5">
-        <span className="text-[13px] text-offwhite/55">{t.altQuestion}</span>
-        <TrackedCalLink
-          href={LINKS.cal}
-          location="agent_lead_form"
-          className="rounded-[6px] border border-accent px-3 py-1.5 font-mono text-xs text-accent"
-        >
-          {t.altButton}
-        </TrackedCalLink>
-      </div>
+      {!failed && (
+        <div className="mt-3.5 text-[13px] text-offwhite/55">
+          {t.altQuestion}{' '}
+          <WhatsappLink
+            message={waMessage}
+            origem="agent_lead_form"
+            rota={diagnostico?.rota}
+            setor={diagnostico?.setor}
+            className="text-offwhite underline underline-offset-2 hover:text-accent"
+          >
+            {t.altButton}
+          </WhatsappLink>
+        </div>
+      )}
     </div>
   );
 }

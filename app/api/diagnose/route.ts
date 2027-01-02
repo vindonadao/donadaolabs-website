@@ -34,7 +34,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { fallbackDiagnostico, parseDiagnostico, type Diagnostico } from '@/lib/diagnostico';
 import { DIAGNOSTICO_JSON_SCHEMA, buildSystemPrompt } from '@/lib/diagnostico-prompt';
-import { parseContato } from '@/lib/lead';
+import { QUESTION_LEAD_MAX, parseContato } from '@/lib/lead';
 import { linhasContato, montarAvisoLead } from '@/lib/lead-aviso';
 
 const DAILY_CAP = 100;
@@ -134,7 +134,7 @@ async function handle(req: NextRequest, body: DiagnoseBody): Promise<Response> {
 
     const aviso = montarAvisoLead({
       contato,
-      question: typeof question === 'string' ? question.trim().slice(0, QUESTION_MAX) : '',
+      question: typeof question === 'string' ? question.trim().slice(0, QUESTION_LEAD_MAX) : '',
       diagnostico: parseDiagnostico(body.diagnostico),
     });
     if (!(await notify(aviso.subject, aviso.text, contato.email ?? undefined))) {

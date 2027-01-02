@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { contatoParaGuardar, normalizarWhatsapp, parseContato } from '@/lib/lead';
+import { contatoParaGuardar, juntarResposta, normalizarWhatsapp, parseContato } from '@/lib/lead';
 import { montarAvisoLead } from '@/lib/lead-aviso';
 import { parseDiagnostico } from '@/lib/diagnostico';
 
@@ -90,5 +90,22 @@ describe('montarAvisoLead', () => {
     expect(text).toContain('Não rodou o diagnóstico');
     expect(text).toContain('(não escreveu)');
     expect(text).toContain('(não deixou)');
+  });
+});
+
+describe('juntarResposta', () => {
+  test('leva pro aviso a pergunta do agente e a resposta do visitante', () => {
+    expect(juntarResposta('quero um sistema', 'O que o seu negócio faz?', ' vendo pão ')).toBe(
+      'quero um sistema\n\nO agente perguntou: O que o seu negócio faz?\nResposta: vendo pão',
+    );
+  });
+  test('sem resposta, fica só o que o visitante escreveu', () => {
+    expect(juntarResposta('quero um sistema', 'O que faz?', ' ')).toBe('quero um sistema');
+    expect(juntarResposta('quero um sistema', null, 'x')).toBe('quero um sistema');
+  });
+  test('resposta não é cortada pelo limite quando a mensagem foi longa', () => {
+    const r = juntarResposta('a'.repeat(1000), 'b'.repeat(140), 'c'.repeat(300));
+    expect(r.length).toBeLessThanOrEqual(1500);
+    expect(r).toContain('c'.repeat(300));
   });
 });

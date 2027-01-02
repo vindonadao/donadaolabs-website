@@ -188,6 +188,9 @@ export interface Dictionary {
       waFallback: string;
       altQuestion: string;
       altButton: string;
+      /** Campo que responde à pergunta do agente, só em entrada vaga. */
+      answerPlaceholder: string;
+      waNoResult: string;
     };
     blockedMessage: string;
     /** Estado de limite atingido pela REDE (IP compartilhado/CGNAT), não pelo visitante. */
@@ -211,24 +214,19 @@ export interface Dictionary {
       youSaid: string;
       /** Nome de exibição de cada rota. */
       routeNames: Record<Rota, string>;
-      /** Prefixo da linha da rota alternativa. */
-      alsoFits: string;
       /** Cabeçalhos da tabela do cartão de Ops. */
       tableEvery: string;
       tableYours: string;
       /** Nome das cinco partes do Ops, coluna "em todo negócio". */
       nucleos: Record<Nucleo, string>;
       ctaOps: string;
-      ctaSchedule: string;
       ctaWhatsapp: string;
-      answerWhatsapp: string;
       /** Linha discreta quando o visitante pediu frente de caixa. */
       cashNote: string;
       /** Mensagens prontas do WhatsApp. Placeholders: {setor}, {rota}, {pergunta}. */
       waOps: string;
       waOpsNoSector: string;
       waOther: string;
-      waQuestion: string;
     };
   };
   ship: {

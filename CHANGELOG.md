@@ -7,6 +7,10 @@ and this project uses revision-based versioning (`rev-X.Y`).
 
 ## [Unreleased]
 
+---
+
+## [rev-2.25.0] — 2027-01-02
+
 ### Added
 
 - **Lead completo num email só** (pedido do Vinicius, 02/01/2027). Depois do diagnóstico, o agente pede nome e WhatsApp (obrigatórios) e email (opcional). O aviso traz link `wa.me`, a pergunta e o diagnóstico que a pessoa viu. O contato é feito à mão: nada é enviado ao visitante.

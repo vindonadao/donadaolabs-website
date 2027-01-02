@@ -74,7 +74,7 @@ visitante → site → POST /api/diagnose { question, clientId }
                 ↓ sim
         [rate-limit IP?]    ── ativo → 429 RATE_LIMIT
                 ↓ ok
-        [já fez 1 pergunta antes E não tem email?] ── sim → 403 NEED_EMAIL
+        [já fez 1 pergunta antes E não deixou contato?] ── sim → 403 NEED_CONTACT
                 ↓ não
         chama Anthropic Haiku → diagnóstico estruturado
                 ↓
@@ -85,9 +85,9 @@ visitante → site → POST /api/diagnose { question, clientId }
         devolve { diagnostic } pro frontend
 ```
 
-Após receber o diagnóstico, o frontend mostra o email gate. Se o visitante:
-- Preencher email → POST `/api/diagnose` com `action: 'register-email'` → você recebe outro WhatsApp com o lead completo.
-- Tentar 2ª pergunta sem email → o frontend trava localmente. Se ele bypassar o JS, o backend bate 403.
+Após receber o diagnóstico, o frontend mostra o formulário de contato. Se o visitante:
+- Preencher nome e WhatsApp → POST `/api/diagnose` com `action: 'register-lead'` → você recebe um email com contato, pergunta e diagnóstico. A tela só confirma se o Resend aceitar o envio.
+- Tentar 2ª pergunta sem deixar contato → o frontend trava localmente. Se ele bypassar o JS, o backend bate 403.
 
 ---
 

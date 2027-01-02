@@ -272,7 +272,7 @@ export const pt: Dictionary = {
     label: '◆ agente diagnóstico',
     labelGated: '◆ agente diagnóstico · diagnóstico grátis usado',
     placeholder: 'descreva o problema do seu negócio em 1 frase',
-    placeholderDisabled: 'deixe seu email abaixo pra continuar',
+    placeholderDisabled: 'deixe seu contato abaixo pra continuar',
     inputAria: 'Descreva o problema do seu negócio em uma frase',
     btnLabel: 'rodar diagnóstico',
     btnLoading: 'rodando…',
@@ -285,22 +285,31 @@ export const pt: Dictionary = {
     ],
     exampleAriaTemplate:
       'Preencher campo com exemplo: {example}. Você ainda precisa clicar em rodar diagnóstico para enviar.',
-    emailInputPlaceholder: 'seu@email.com',
-    emailGate: {
-      eyebrowPlan: 'plano completo',
-      eyebrowContinue: 'continue ↓',
-      title: 'Quer o plano completo + roadmap por email?',
-      sub: 'Deixo um plano detalhado de implementação na sua caixa. Sem spam, sem newsletter chata.',
-      cta: 'Receber plano',
+    leadForm: {
+      eyebrow: 'próximo passo',
+      title: 'Quer que eu olhe o seu caso?',
+      sub: 'Deixa seu nome e WhatsApp. Eu leio o que você escreveu e te chamo em até 24h.',
+      nameLabel: 'Nome',
+      whatsappLabel: 'WhatsApp com DDD',
+      whatsappPlaceholder: '(13) 99999-9999',
+      emailLabel: 'Email (opcional)',
+      emailPlaceholder: 'seu@email.com',
+      cta: 'Quero que me chame',
       ctaLoading: 'enviando…',
-      success: '✓ Enviado! Te chamo no WhatsApp/email em até 24h.',
-      altQuestion: 'Prefere falar comigo direto, sem deixar email?',
-      altButton: 'Agendar diagnóstico →',
+      success: '✓ Recebi. Eu leio e te chamo em até 24h.',
+      errorWhatsapp: 'Confere o WhatsApp: precisa do DDD. Se for de fora do Brasil, comece com + e o código do país.',
+      errorFields: 'Confere o nome e o email.',
+      errorSend: 'Não consegui enviar seu contato. Tenta de novo ou me chama direto.',
+      waFallback: 'Oi, Vinicius. Aqui é {nome}. Fiz o diagnóstico no site: "{pergunta}"',
+      altQuestion: 'Prefere falar agora?',
+      altButton: 'Me chama no WhatsApp',
+      answerPlaceholder: 'Responda em 1 frase (opcional)',
+      waNoResult: 'Oi, Vinicius. Vim pelo site e quero falar sobre o meu negócio.',
     },
     blockedMessage:
-      'Pra continuar perguntando, deixe seu email e eu te chamo de volta. Se prefere falar comigo direto, agenda o diagnóstico ali embaixo. Os dois caminhos funcionam.',
+      'Pra rodar de novo, deixa seu nome e WhatsApp e eu te chamo em até 24h.',
     blockedNetworkMessage:
-      'Os diagnósticos grátis desta rede já foram usados hoje. Em rede compartilhada (operadora, escritório), várias pessoas dividem o mesmo IP. Deixa seu email que eu te mando o plano completo do seu caso, ou agenda o diagnóstico ali embaixo.',
+      'Os diagnósticos grátis desta rede já foram usados hoje. Em rede compartilhada (operadora, escritório), várias pessoas dividem o mesmo IP. Deixa seu nome e WhatsApp pra liberar o seu, e eu te chamo em até 24h.',
     dailyCap: {
       eyebrow: 'cap diário atingido',
       message:
@@ -317,7 +326,7 @@ export const pt: Dictionary = {
     errorOffline:
       'ERRO: agente offline. Tenta de novo em alguns segundos ou agenda direto no cal.com.',
     privacy:
-      'Ao usar o agente, você concorda que sua pergunta, IP e email (se fornecido) sejam armazenados para contato e melhoria do serviço. Conforme LGPD.',
+      'Ao usar o agente, você concorda que sua pergunta, IP e os dados de contato que você informar (nome, WhatsApp e email) sejam usados para contato e melhoria do serviço. Conforme LGPD.',
     result: {
       youSaid: 'você disse',
       routeNames: {
@@ -329,7 +338,6 @@ export const pt: Dictionary = {
         automacao: 'Automação com IA',
         sob_medida: 'Projeto sob medida',
       },
-      alsoFits: 'Também pode fazer sentido:',
       tableEvery: 'Em todo negócio',
       tableYours: 'No seu',
       nucleos: {
@@ -340,15 +348,12 @@ export const pt: Dictionary = {
         retorno: 'Retorno',
       },
       ctaOps: 'Ver como fica no seu negócio',
-      ctaSchedule: 'Agendar diagnóstico',
       ctaWhatsapp: 'Falar no WhatsApp',
-      answerWhatsapp: 'Responder no WhatsApp',
       cashNote: 'O Ops trabalha ao lado do seu caixa, não no lugar dele.',
       waOps: 'Oi, Vinicius. Fiz o diagnóstico no site. Meu negócio é {setor} e quero ver o Ops.',
       waOpsNoSector: 'Oi, Vinicius. Fiz o diagnóstico no site e quero ver o Ops.',
       waOther:
         'Oi, Vinicius. Fiz o diagnóstico no site e o resultado foi {rota}. Podemos conversar?',
-      waQuestion: 'Oi, Vinicius. Fiz o diagnóstico no site e ele me perguntou: "{pergunta}"',
     },
   },
   ship: {
@@ -584,11 +589,11 @@ export const pt: Dictionary = {
   privacy: {
     title: 'Política de Privacidade',
     controller: 'Controlador: Donadão Labs · contato@donadaolabs.com',
-    updated: 'Última atualização: junho de 2026',
+    updated: 'Última atualização: janeiro de 2027',
     sections: [
       {
         title: 'Dados que coletamos',
-        body: 'Coletamos dados de navegação via Google Analytics 4 (GA4), somente após o seu consentimento, e métricas agregadas de uso e desempenho via Vercel (sem cookies, sem identificar você pessoalmente). Se você usar o agente de diagnóstico, processamos a pergunta enviada, seu endereço IP, o identificador do seu navegador (user-agent) e, quando fornecido, seu e-mail, para gerar a resposta, retornar contato e melhorar o serviço. Ao rodarmos campanhas, podemos usar cookies de publicidade (Google Ads) para medir conversões e remarketing, também apenas mediante consentimento. Não coletamos dados pessoais sensíveis.',
+        body: 'Coletamos dados de navegação via Google Analytics 4 (GA4), somente após o seu consentimento, e métricas agregadas de uso e desempenho via Vercel (sem cookies, sem identificar você pessoalmente). Se você usar o agente de diagnóstico, processamos a pergunta enviada, seu endereço IP, o identificador do seu navegador (user-agent) e, quando você informar, seu nome, WhatsApp e e-mail, para gerar a resposta, retornar contato e melhorar o serviço. Ao rodarmos campanhas, podemos usar cookies de publicidade (Google Ads) para medir conversões e remarketing, também apenas mediante consentimento. Não coletamos dados pessoais sensíveis.',
       },
       {
         title: 'Base legal (LGPD / RGPD)',
@@ -600,11 +605,11 @@ export const pt: Dictionary = {
       },
       {
         title: 'Compartilhamento e transferência internacional',
-        body: 'Não vendemos seus dados. Para operar o site, contamos com provedores que podem tratar dados em servidores fora do Brasil/UE (ex.: Estados Unidos): Google (GA4 e Google Ads), Vercel (hospedagem e métricas de uso), Anthropic (o provedor de inteligência artificial que processa as perguntas enviadas ao agente de diagnóstico para gerar a resposta), Resend (envio dos e-mails de notificação de novos contatos) e Telegram (notificação interna de novos contatos). Essas transferências ocorrem sob salvaguardas reconhecidas (Cláusulas Contratuais-Padrão e o EU-US Data Privacy Framework). Não compartilhamos seus dados com terceiros além dos provedores necessários à operação.',
+        body: 'Não vendemos seus dados. Para operar o site, contamos com provedores que podem tratar dados em servidores fora do Brasil/UE (ex.: Estados Unidos): Google (GA4 e Google Ads), Vercel (hospedagem e métricas de uso), Anthropic (o provedor de inteligência artificial que processa as perguntas enviadas ao agente de diagnóstico para gerar a resposta) e Resend (envio dos e-mails de notificação de novos contatos). Essas transferências ocorrem sob salvaguardas reconhecidas (Cláusulas Contratuais-Padrão e o EU-US Data Privacy Framework). Não compartilhamos seus dados com terceiros além dos provedores necessários à operação.',
       },
       {
         title: 'Retenção',
-        body: 'Dados de análise no GA4 seguem o prazo de retenção configurado na propriedade (atualmente 14 meses). As perguntas e os dados de contato enviados ao agente não são gravados em banco de dados próprio: eles chegam até nós pelas notificações de novo contato (e-mail na nossa caixa do Google Workspace e Telegram), onde ficam retidos por até 24 meses após o último contato, salvo se você pedir a exclusão antes. Após esses prazos, os dados são anonimizados ou eliminados.',
+        body: 'Dados de análise no GA4 seguem o prazo de retenção configurado na propriedade (atualmente 14 meses). As perguntas e os dados de contato enviados ao agente não são gravados em banco de dados próprio: eles chegam até nós pelas notificações de novo contato (e-mail na nossa caixa do Google Workspace), onde ficam retidos por até 24 meses após o último contato, salvo se você pedir a exclusão antes. Após esses prazos, os dados são anonimizados ou eliminados.',
       },
       {
         title: 'Seus direitos',

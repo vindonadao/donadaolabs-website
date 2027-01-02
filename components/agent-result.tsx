@@ -1,9 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { TrackedCalLink } from '@/components/tracked-cal-link';
-import { WhatsappLink } from '@/components/whatsapp-link';
-import { LINKS } from '@/lib/constants';
 import { opsHref, type Diagnostico } from '@/lib/diagnostico';
 import type { Dictionary, Locale } from '@/lib/i18n';
 
@@ -13,26 +10,15 @@ interface AgentResultProps {
   lang: Locale;
 }
 
-const BTN_PRIMARY =
-  'inline-block rounded-[8px] bg-accent px-[18px] py-[11px] font-mono text-xs font-semibold uppercase tracking-[0.06em] text-black';
-const BTN_SECONDARY =
-  'inline-block rounded-[8px] border border-accent px-[18px] py-[11px] font-mono text-xs font-semibold uppercase tracking-[0.06em] text-accent';
-
 /**
- * Cartão de resultado do Agente Diagnóstico. Um desenho só, que muda pela
- * `rota`: "ops" ganha a tabela das cinco partes e leva pra página do Ops; as
- * outras rotas seguem levando pro agendamento, como sempre foi.
+ * Cartão de resultado do Agente Diagnóstico. Só mostra o diagnóstico: a ação
+ * seguinte é uma só e fica no formulário de contato, logo abaixo. Na rota "ops"
+ * entra a tabela das cinco partes e um link discreto pra página do Ops.
  */
 export function AgentResult({ d, dict, lang }: AgentResultProps): React.ReactElement {
   const t = dict.agent.result;
   const isOps = d.rota === 'ops';
   const routeName = t.routeNames[d.rota];
-
-  const waMessage = isOps
-    ? d.setor
-      ? t.waOps.replace('{setor}', d.setor)
-      : t.waOpsNoSector
-    : t.waOther.replace('{rota}', routeName);
 
   return (
     <div className="flex flex-col gap-4 font-sans">
@@ -95,45 +81,14 @@ export function AgentResult({ d, dict, lang }: AgentResultProps): React.ReactEle
 
       {d.aviso_caixa && <p className="m-0 text-[12px] text-offwhite/55">{t.cashNote}</p>}
 
-      {d.pergunta && (
-        <div className="rounded-[8px] border border-accent/40 bg-white/[0.03] p-[14px_16px]">
-          <p className="m-0 text-[15px] font-medium leading-snug text-offwhite">{d.pergunta}</p>
-          <WhatsappLink
-            message={t.waQuestion.replace('{pergunta}', d.pergunta)}
-            origem="agent_question"
-            rota={d.rota}
-            setor={d.setor}
-            className="mt-3 inline-block font-mono text-xs text-accent underline-offset-2 hover:underline"
-          >
-            {t.answerWhatsapp} →
-          </WhatsappLink>
-        </div>
-      )}
-
-      <div className="flex flex-wrap items-center gap-2.5">
-        {isOps ? (
-          <Link href={opsHref(lang, d.setor, d.base)} className={BTN_PRIMARY}>
-            {t.ctaOps} →
-          </Link>
-        ) : (
-          <TrackedCalLink href={LINKS.cal} location="agent_result" className={BTN_PRIMARY}>
-            {t.ctaSchedule} →
-          </TrackedCalLink>
-        )}
-        <WhatsappLink
-          message={waMessage}
-          origem="agent_result"
-          rota={d.rota}
-          setor={d.setor}
-          className={BTN_SECONDARY}
+      {isOps && (
+        <Link
+          href={opsHref(lang, d.setor, d.base)}
+          className="w-fit font-mono text-xs text-accent underline-offset-2 hover:underline"
         >
-          {t.ctaWhatsapp}
-        </WhatsappLink>
-      </div>
-
-      <p className="m-0 text-[12px] text-offwhite/55">
-        {t.alsoFits} <span className="text-offwhite">{t.routeNames[d.alternativa]}</span>
-      </p>
+          {t.ctaOps} →
+        </Link>
+      )}
     </div>
   );
 }

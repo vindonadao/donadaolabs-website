@@ -17,7 +17,6 @@ interface WhatsappLinkProps {
 
 /**
  * Link para o WhatsApp com mensagem pronta. Dispara `whatsapp_click` no GA4.
- * Não renderiza nada enquanto NEXT_PUBLIC_WHATSAPP_NUMBER não estiver definido.
  */
 export function WhatsappLink({
   message,
@@ -26,12 +25,10 @@ export function WhatsappLink({
   setor,
   className,
   children,
-}: WhatsappLinkProps): React.ReactElement | null {
-  const href = whatsappUrl(message);
-  if (!href) return null;
+}: WhatsappLinkProps): React.ReactElement {
   return (
     <a
-      href={href}
+      href={whatsappUrl(message)}
       target="_blank"
       rel="noopener noreferrer"
       className={className}

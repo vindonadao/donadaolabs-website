@@ -9,6 +9,31 @@ and this project uses revision-based versioning (`rev-X.Y`).
 
 ---
 
+## [rev-2.25.0] — 2027-01-02
+
+### Added
+
+- **Lead completo num email só** (pedido do Vinicius, 02/01/2027). Depois do diagnóstico, o agente pede nome e WhatsApp (obrigatórios) e email (opcional). O aviso traz link `wa.me`, a pergunta e o diagnóstico que a pessoa viu. O contato é feito à mão: nada é enviado ao visitante.
+- Testes automáticos com Vitest (`npm test`), só em desenvolvimento.
+
+### Changed
+
+- **WhatsApp do site passa a ser +351 913 248 684.** O número anterior, de Santos, não tem WhatsApp. O número sai da variável `NEXT_PUBLIC_WHATSAPP_NUMBER` e fica em `lib/whatsapp.ts`.
+- **Uma ação só depois do diagnóstico:** o formulário. Saem do cartão os botões de agendar e de WhatsApp e a linha "Também pode fazer sentido". O WhatsApp vira um link discreto e a pergunta do agente é respondida no próprio formulário.
+- A promessa de "plano completo por email" sai. Entra "Eu leio e te chamo em até 24h".
+- Quem volta da página do Ops reencontra o formulário. Antes ele sumia.
+- Evento do GA4 `lead_enviado`; em `agent_run`, `has_email` vira `has_contact`.
+- Política de privacidade (PT e EN): cita nome e WhatsApp, e deixa de citar o Telegram, fora de uso desde a rev-2.24.0.
+
+### Fixed
+
+- **Contato de uma pessoa aparecia no aviso de outra** quando as duas usavam a mesma rede, porque o email ficava guardado por IP.
+- A tela dizia "Enviado!" mesmo quando o envio falhava. Agora mostra a falha e oferece o WhatsApp.
+- Contato deixa de ser gravado no Redis, como a política de privacidade já prometia.
+- Limite de 10 contatos por IP em 24h. Antes não havia limite.
+
+---
+
 ## [rev-2.24.4] — 2026-12-31
 
 ### Changed
